@@ -21,7 +21,8 @@ OVERRIDES_PATH = Path(__file__).resolve().parent / "curated_overrides.json"
 OUT_PATH = ROOT / "games.js"
 
 USER_AGENT = "Mozilla/5.0 (compatible; CoopRadarBot/1.0; +https://github.com)"
-MAX_DISCOVERED = 14
+MAX_DISCOVERED_NEW = 8
+MAX_DISCOVERED_UPCOMING = 6
 MIN_GAMES_GUARD = 12
 REQUEST_DELAY_SEC = 0.15
 
@@ -95,10 +96,18 @@ def fetch_json(url: str, timeout: int = 12, retries: int = 2) -> dict | None:
     return None
 
 
-def discover_appids() -> list[int]:
-    discovered: list[int] = []
+def discover_appids() -> dict[str, list[int]]:
+    grouped: dict[str, list[int]] = {"new": [], "upcoming": []}
     seen: set[int] = set()
-    for label, url in SEARCH_ENDPOINTS:
+    # Check new, then wishlist (high-signal upcoming), then coming_soon
+    endpoint_map = {label: url for label, url in SEARCH_ENDPOINTS}
+    ordered = [
+        ("new", "new"),
+        ("wishlist", "upcoming"),
+        ("coming_soon", "upcoming"),
+    ]
+    for label, bucket in ordered:
+        url = endpoint_map[label]
         payload = fetch_json(url)
         if not payload:
             continue
@@ -109,11 +118,11 @@ def discover_appids() -> list[int]:
             appid = int(m)
             if appid not in seen:
                 seen.add(appid)
-                discovered.append(appid)
+                grouped[bucket].append(appid)
                 added += 1
-        print(f"Discovered {added} candidates from '{label}'")
+        print(f"Discovered {added} candidates from '{label}' -> {bucket}")
         time.sleep(REQUEST_DELAY_SEC)
-    return discovered
+    return grouped
 
 
 def parse_steam_date(date_str: str) -> tuple[str, dt.date | None]:
@@ -441,11 +450,13 @@ def normalize_game(
         why_coop = f"{timing} with {mode_text} — freshly surfaced via Steam's live co-op radar."
 
     roadmap_group, roadmap_order = compute_roadmap(status, parsed_date, sort_date, today)
+    release_bucket = "upcoming" if status == "upcoming" else ("new" if is_new else "current")
 
     game = {
         "appid": appid,
         "name": name,
         "status": status,
+        "releaseBucket": release_bucket,
         "statusLabel": status_label,
         "isNew": is_new,
         "releaseDate": release_date,
@@ -484,10 +495,11 @@ def main() -> int:
     curated_set = set(curated_ids)
 
     print(f"Loaded {len(curated_ids)} curated App IDs.")
-    discovered_ids = discover_appids()
+    discovered = discover_appids()
 
     ordered_ids: list[int] = list(curated_ids)
-    extra_candidates = [aid for aid in discovered_ids if aid not in curated_set]
+    new_candidates = [aid for aid in discovered["new"] if aid not in curated_set]
+    upcoming_candidates = [aid for aid in discovered["upcoming"] if aid not in curated_set]
 
     games: list[dict] = []
     # 1. Always fetch curated titles first
@@ -504,26 +516,30 @@ def main() -> int:
         game = normalize_game(appid, entry["data"], overrides.get(str(appid)), today, is_curated=True)
         if game:
             games.append(game)
-            print(f"OK curated  {appid} - {game['name']} [{game['releaseDate']}] {game['price']}")
+            print(f"OK curated  {appid} - {game['name']} [{game['releaseBucket']}] [{game['releaseDate']}] {game['price']}")
 
-    # 2. Add up to MAX_DISCOVERED fresh co-op titles from Steam search
-    added_new = 0
-    for appid in extra_candidates:
-        if added_new >= MAX_DISCOVERED:
-            break
-        url = f"https://store.steampowered.com/api/appdetails?appids={appid}&l=english&cc=us"
-        payload = fetch_json(url)
-        time.sleep(REQUEST_DELAY_SEC)
-        if not payload:
-            continue
-        entry = payload.get(str(appid)) or {}
-        if not entry.get("success") or not entry.get("data"):
-            continue
-        game = normalize_game(appid, entry["data"], None, today, is_curated=False)
-        if game:
-            games.append(game)
-            added_new += 1
-            print(f"OK discover {appid} - {game['name']} [{game['releaseDate']}] {game['price']}")
+    # 2. Balanced discovery: up to MAX_DISCOVERED_NEW + MAX_DISCOVERED_UPCOMING
+    for bucket_label, candidates, limit, target_bucket in (
+        ("new", new_candidates, MAX_DISCOVERED_NEW, "new"),
+        ("upcoming", upcoming_candidates, MAX_DISCOVERED_UPCOMING, "upcoming"),
+    ):
+        added = 0
+        for appid in candidates:
+            if added >= limit:
+                break
+            url = f"https://store.steampowered.com/api/appdetails?appids={appid}&l=english&cc=us"
+            payload = fetch_json(url)
+            time.sleep(REQUEST_DELAY_SEC)
+            if not payload:
+                continue
+            entry = payload.get(str(appid)) or {}
+            if not entry.get("success") or not entry.get("data"):
+                continue
+            game = normalize_game(appid, entry["data"], None, today, is_curated=False)
+            if game and game["releaseBucket"] == target_bucket:
+                games.append(game)
+                added += 1
+                print(f"OK {bucket_label:<8} {appid} - {game['name']} [{game['releaseDate']}] {game['price']}")
 
     # Ensure exactly top 4 featured titles have heroImage
     featured_count = sum(1 for g in games if g.get("featured") and g.get("heroImage"))

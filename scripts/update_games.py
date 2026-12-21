@@ -300,24 +300,37 @@ def infer_coop_modes(categories: list[str], desc: str) -> list[str]:
     return dedupe_preserve(modes)
 
 
-def infer_players(desc: str, categories: list[str]) -> tuple[str, list[str], int]:
-    desc_l = desc.lower()
-    # Try explicit "up to N players" or "N-player"
-    m = re.search(r"up to\s+(\d{1,2})\s+players?", desc_l)
+def infer_players(desc: str, detailed_desc: str, categories: list[str]) -> tuple[str, list[str], int]:
+    hay = f"{desc} {detailed_desc}".lower()
+    # Try explicit ranges like "1-4 players" or "2 to 6 players"
+    m_range = re.search(r"\b([1-8])\s*(?:[-–]|to)\s*(\d{1,2})\s+players?\b", hay)
+    if m_range:
+        lo, hi = int(m_range.group(1)), min(int(m_range.group(2)), 64)
+        if hi >= 2 and lo <= hi:
+            if hi == 2:
+                return ("2 Players" if lo == 2 else "1–2 Players"), ["2p"], 2
+            if hi <= 4:
+                return f"{lo}–{hi} Players", ["2p", "3-4p"], hi
+            return f"{lo}–{hi} Players", ["2p", "3-4p", "5p+"], hi
+
+    # Try explicit "up to N players" or "N-player co-op"
+    m = re.search(r"up to\s+(\d{1,2})\s+players?", hay)
     if not m:
-        m = re.search(r"(\d{1,2})[- ]player\s+(?:online\s+)?co-?op", desc_l)
+        m = re.search(r"(\d{1,2})[- ]player\s+(?:online\s+|local\s+)?co-?op", hay)
     if m:
         n = max(2, min(int(m.group(1)), 64))
+        has_solo = any("single-player" in c.lower() for c in categories)
         if n == 2:
-            return "2 Players", ["2p"], 2
+            return ("1–2 Players" if has_solo else "2 Players"), ["2p"], 2
         if n <= 4:
             return f"1–{n} Players", ["2p", "3-4p"], n
         return f"1–{n} Players", ["2p", "3-4p", "5p+"], n
 
     cat_l = " ".join(categories).lower()
     if "mmo" in cat_l:
-        return "Shared World", ["2p", "3-4p", "5p+"], 8
-    return "Co-op Squad", ["2p", "3-4p"], 4
+        return "Shared World (MMO)", ["2p", "3-4p", "5p+"], 8
+    has_solo = any("single-player" in c.lower() for c in categories)
+    return ("1–4 Players" if has_solo else "2–4 Players"), ["2p", "3-4p"], 4
 
 
 def infer_coop_tags(categories: list[str], modes: list[str], genres: list[str]) -> list[str]:
@@ -407,11 +420,11 @@ def normalize_game(
         price = "TBA"
         price_value = 999.0
 
-    # isNew flag
+    # isNew flag (90-day editorial window)
     is_new = False
     if status != "upcoming" and parsed_date is not None:
         days_since = (today - parsed_date).days
-        is_new = 0 <= days_since <= 75
+        is_new = 0 <= days_since <= 90
 
     # statusLabel (avoid repeating releaseDate identically)
     if override and override.get("statusLabelOverride"):
@@ -448,9 +461,10 @@ def normalize_game(
         genre_keys = {g.lower() for g in genres}
         coop_tags = dedupe_preserve([t for t in raw_tags if t.lower() not in genre_keys])[:4]
     else:
+        detailed_desc = clean_text(info.get("detailed_description") or info.get("about_the_game") or "")
         coop_modes = steam_modes
         genres = infer_genres(raw_genres, desc)
-        players_label, squad_buckets, max_players_num = infer_players(desc, categories)
+        players_label, squad_buckets, max_players_num = infer_players(desc, detailed_desc, categories)
         coop_tags = infer_coop_tags(categories, coop_modes, genres)
 
     # Screenshots & hero art
@@ -501,6 +515,7 @@ def normalize_game(
         "price": price,
         "priceValue": price_value,
         "isFree": is_free,
+        "store": "Steam",
         "metacritic": metacritic,
         "steamRatingPct": None,
         "steamStars": None,

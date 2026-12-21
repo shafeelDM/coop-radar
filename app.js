@@ -91,7 +91,8 @@
       // ignore storage errors
     }
     el.savedCountBadge.textContent = String(state.saved.size);
-    el.savedCountBadge.hidden = state.saved.size === 0;
+    el.savedCountBadge.classList.toggle("is-empty", state.saved.size === 0);
+    el.savedCountBadge.hidden = false;
   }
 
   function escapeHtml(str) {
@@ -117,8 +118,8 @@
   }
 
   function ratingTier(pct) {
-    if (pct >= 85) return "great";
-    if (pct >= 70) return "good";
+    if (pct >= 80) return "great";
+    if (pct >= 65) return "good";
     return "mixed";
   }
 
@@ -128,12 +129,22 @@
     return String(n);
   }
 
+  function truncateWords(text, maxChars = 115) {
+    const clean = String(text || "").trim();
+    if (clean.length <= maxChars) return clean;
+    const sliced = clean.slice(0, maxChars);
+    const lastSpace = sliced.lastIndexOf(" ");
+    const base = lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced;
+    return `${base.replace(/[.,;:\-–—\s]+$/, "")}…`;
+  }
+
   function renderRatingBadges(g) {
     if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0) {
       const tier = ratingTier(g.steamRatingPct);
       const countTxt = formatReviewCount(g.steamReviewCount);
-      const title = `${g.steamRatingLabel || "Steam Rating"}${countTxt ? ` (${countTxt} reviews)` : ""}`;
-      return `<span class="rating-inline ${tier}" title="${escapeHtml(title)}">★ ${g.steamRatingPct}%</span>`;
+      const title = `${g.steamRatingLabel || "Steam Rating"}${countTxt ? ` (${countTxt} Steam reviews)` : ""}`;
+      const label = countTxt ? `★ ${g.steamRatingPct}% (${countTxt})` : `★ ${g.steamRatingPct}%`;
+      return `<span class="rating-inline ${tier}" title="${escapeHtml(title)}">${escapeHtml(label)}</span>`;
     }
     return "";
   }
@@ -156,10 +167,10 @@
   }
 
   function formatCardBadge(g) {
+    if (g.status === "early-access") return "Early Access";
     const bucket = getBucket(g);
     if (bucket === "new") return "New";
     if (bucket === "upcoming") return "Upcoming";
-    if (g.status === "early-access") return "Early Access";
     return "";
   }
 
@@ -228,7 +239,8 @@
       `<span>${escapeHtml(g.price)}</span>`
     ];
     if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0) {
-      metaItems.push(`<span class="rating-inline ${ratingTier(g.steamRatingPct)}">★ ${g.steamRatingPct}%</span>`);
+      const countTxt = formatReviewCount(g.steamReviewCount);
+      metaItems.push(`<span class="rating-inline ${ratingTier(g.steamRatingPct)}">★ ${g.steamRatingPct}%${countTxt ? ` (${countTxt})` : ""}</span>`);
     }
     if (g.genres[0]) {
       metaItems.push(`<span>${escapeHtml(g.genres[0])}</span>`);
@@ -391,11 +403,11 @@
     const isViewingShared = Boolean(state.sharedIds && state.sharedIds.size > 0);
     const map = {
       all: ["PC Co-op Games", `New releases, upcoming launches, and playable favorites — updated ${meta.updatedLabel || "Dec 21, 2026"}.`],
-      new: ["New Releases", "Launched in the last 75 days."],
+      new: ["New Releases", "Launched in the last 90 days."],
       current: ["Currently Playable", "Established 2024–2026 PC co-op hits & Early Access."],
       upcoming: ["Upcoming", "Coming soon & TBA on PC."],
       saved: [
-        isViewingShared ? "Shared Squad List" : "Your Squad List",
+        isViewingShared ? "Shared Saved List" : "Saved Games",
         isViewingShared ? "Saved shortlist shared with you." : "Your bookmarked picks for game night."
       ]
     };
@@ -433,47 +445,69 @@
     }
   }
 
-  function renderCardHtml(g, i) {
+  function buildCardPills(g) {
+    const pills = [];
+    if (g.coopModes.includes("friends-pass")) {
+      pills.push(`<span class="card-coop-pill pass">Friend's Pass</span>`);
+    }
+    if (g.coopModes.includes("local")) {
+      pills.push(`<span class="card-coop-pill mode">Split-Screen</span>`);
+    }
+    if (g.coopModes.includes("crossplay")) {
+      pills.push(`<span class="card-coop-pill mode">Crossplay</span>`);
+    }
+    if (g.statusLabel && g.statusLabel.startsWith("1.0") && pills.length < 3) {
+      pills.push(`<span class="card-coop-pill">1.0 Launch</span>`);
+    }
+    if (pills.length === 0) {
+      pills.push(`<span class="card-coop-pill">Online Co-op</span>`);
+    }
+    if (g.genres[0] && pills.length < 3) {
+      pills.push(`<span class="card-coop-pill">${escapeHtml(g.genres[0])}</span>`);
+    }
+    return pills.slice(0, 3).join("");
+  }
+
+  function renderCardHtml(g, i, isSectionScoped = false) {
     const saved = state.saved.has(g.appid);
     const variant = getBadgeVariant(g);
-    const badgeText = formatCardBadge(g);
+    const showBadge = isSectionScoped ? g.status === "early-access" : Boolean(formatCardBadge(g));
+    const badgeText = isSectionScoped ? (g.status === "early-access" ? "Early Access" : "") : formatCardBadge(g);
     const priceCls = g.isFree ? "free" : g.price === "TBA" ? "tba" : "";
-    const perk = g.coopModes.includes("friends-pass")
-      ? "Friend's Pass"
-      : g.coopModes.includes("local")
-      ? "Split-Screen"
-      : "";
-    const footerLeft = perk ? `${g.playersLabel} · ${perk}` : g.playersLabel;
+    const storeLabel = g.store || "Steam";
 
     return `
     <article class="game-card card-${variant}" data-appid="${g.appid}" tabindex="0" style="animation-delay:${Math.min(i * 22, 240)}ms">
       <div class="card-media">
         <img src="${escapeHtml(g.headerImage)}" alt="${escapeHtml(g.name)} cover art" loading="lazy" />
-        ${badgeText ? `<span class="status-badge ${variant}">${escapeHtml(badgeText)}</span>` : ""}
-        <button
-          type="button"
-          class="save-icon-btn ${saved ? "saved" : ""}"
-          data-save-appid="${g.appid}"
-          aria-label="${saved ? "Remove from" : "Save to"} Squad List"
-          title="${saved ? "Remove from Squad List" : "Save to Squad List"}"
-        >
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M5 3.5h10a1 1 0 0 1 1 1v12l-6-3.5L4 16.5v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
-          </svg>
-        </button>
+        ${showBadge && badgeText ? `<span class="status-badge ${variant}">${escapeHtml(badgeText)}</span>` : ""}
       </div>
       <div class="card-body">
         <div class="card-top">
           <h3 class="card-title">${escapeHtml(g.name)}</h3>
-          <span class="card-price ${priceCls}">${escapeHtml(g.price)}</span>
+          <div class="card-top-right">
+            <span class="card-price ${priceCls}">${escapeHtml(g.price)}</span>
+            <button
+              type="button"
+              class="card-save-btn ${saved ? "saved" : ""}"
+              data-save-appid="${g.appid}"
+              aria-label="${saved ? "Remove from" : "Save to"} Saved"
+              title="${saved ? "Remove from Saved" : "Save game"}"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5h10a1 1 0 0 1 1 1v12l-6-3.5L4 16.5v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
         <div class="card-subrow">
           <div class="card-studio">${escapeHtml(g.developer)}</div>
           ${renderRatingBadges(g)}
         </div>
-        <p class="card-desc">${escapeHtml(g.description)}</p>
+        <p class="card-desc">${escapeHtml(truncateWords(g.description, 94))}</p>
+        <div class="card-coop-row">${buildCardPills(g)}</div>
         <div class="card-footer">
-          <span class="card-players">${escapeHtml(footerLeft)}</span>
+          <span class="card-players">${escapeHtml(g.playersLabel)} <span class="store-tag">· ${escapeHtml(storeLabel)}</span></span>
           <span>${escapeHtml(formatFooterDate(g))}</span>
         </div>
       </div>
@@ -488,15 +522,16 @@
       !state.search.trim();
 
     if (!shouldGroup) {
+      const scoped = state.tab === "new" || state.tab === "current" || state.tab === "upcoming";
       el.gamesContainer.className = "games-grid";
-      el.gamesContainer.innerHTML = list.map((g, i) => renderCardHtml(g, i)).join("");
+      el.gamesContainer.innerHTML = list.map((g, i) => renderCardHtml(g, i, scoped)).join("");
       return;
     }
 
     const sections = [
-      { key: "new", title: "New Releases", sub: "Just launched in the last 75 days" },
+      { key: "new", title: "New Releases", sub: "Launched in the last 90 days" },
       { key: "upcoming", title: "Upcoming", sub: "Coming soon to PC — wishlist & release radar" },
-      { key: "current", title: "Currently Playable", sub: "Established PC co-op hits & Early Access out now (2024–2026)" }
+      { key: "current", title: "Currently Playable", sub: "Established 2024–2026 PC co-op hits & Early Access" }
     ];
 
     el.gamesContainer.className = "category-sections";
@@ -518,7 +553,7 @@
             <button type="button" class="category-view-all" data-jump-tab="${sec.key}">View all →</button>
           </div>
           <div class="games-grid">
-            ${items.map((g, i) => renderCardHtml(g, i)).join("")}
+            ${items.map((g, i) => renderCardHtml(g, i, true)).join("")}
           </div>
         </section>`;
       })

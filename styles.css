@@ -163,8 +163,8 @@ a {
 }
 
 .nav-tab.active {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  color: #0b0d12;
   font-weight: 600;
 }
 
@@ -176,17 +176,27 @@ a {
   height: 19px;
   padding: 0 5px;
   border-radius: 999px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   background: var(--accent-dim);
   color: var(--accent);
   transition: background 0.18s ease, color 0.18s ease;
 }
 
+.saved-badge.is-empty {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
 .nav-tab.active .saved-badge {
-  background: var(--bg);
+  background: #0b0d12;
   color: var(--accent);
+}
+
+.nav-tab.active .saved-badge.is-empty {
+  background: rgba(11, 13, 18, 0.18);
+  color: #0b0d12;
 }
 
 .tab-count {
@@ -614,15 +624,15 @@ a {
 }
 
 .rating-inline.great {
-  color: var(--accent);
+  color: #4ade80;
 }
 
 .rating-inline.good {
-  color: var(--cyan);
+  color: #facc15;
 }
 
 .rating-inline.mixed {
-  color: var(--amber);
+  color: #f87171;
 }
 
 .category-count-muted {
@@ -805,9 +815,21 @@ a {
 
 .view-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+}
+
+.catalog-search .search-input {
+  width: 240px;
+  height: 38px;
+  padding: 0 34px 0 36px;
+  font-size: 0.84rem;
+}
+
+.catalog-search .search-input:focus {
+  width: 275px;
 }
 
 .sort-select {
@@ -857,8 +879,9 @@ a {
 }
 
 .view-btn.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text);
+  background: var(--accent);
+  color: #0b0d12;
+  font-weight: 600;
 }
 
 .filter-bar {
@@ -913,9 +936,10 @@ a {
 }
 
 .pill.active {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-color: var(--accent-border);
+  background: var(--accent);
+  color: #0b0d12;
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .genre-row {
@@ -945,8 +969,9 @@ a {
 }
 
 .genre-chip.active {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  color: #0b0d12;
+  border-color: var(--accent);
   font-weight: 600;
 }
 
@@ -1078,10 +1103,10 @@ a {
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   font-weight: 500;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -1334,19 +1359,101 @@ a {
   color: var(--text-secondary);
 }
 
-.rating-pill.great {
-  color: var(--accent);
-  background: var(--accent-dim);
+.card-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.rating-pill.good {
+.card-save-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.card-save-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.card-save-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.09);
+  transform: scale(1.05);
+}
+
+.card-save-btn.saved {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0d12;
+}
+
+.card-save-btn.saved svg path {
+  fill: currentColor;
+}
+
+.card-coop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-bottom: 13px;
+}
+
+.card-coop-pill {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.card-coop-pill.mode {
   color: var(--cyan);
   background: var(--cyan-dim);
 }
 
-.rating-pill.mixed {
+.card-coop-pill.ea {
   color: var(--amber);
   background: var(--amber-dim);
+}
+
+.card-coop-pill.pass {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.store-tag {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.rating-pill.great {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.14);
+}
+
+.rating-pill.good {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+}
+
+.rating-pill.mixed {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
 }
 
 .mc-pill {

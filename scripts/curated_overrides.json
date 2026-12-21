@@ -55,7 +55,7 @@
     "whyCoop": "Seamless 2-player campaign co-op lets you watch each other's backs through punishing gunfights — with an optional third-player invader twist."
   },
   "2272360": {
-    "playersLabel": "Co-op Squad",
+    "playersLabel": "1–3 Players",
     "squadBuckets": ["2p", "3-4p"],
     "maxPlayersNum": 3,
     "coopModesExtra": ["online"],
@@ -172,7 +172,7 @@
     "whyCoop": "Brings full 4-player online and LAN story co-op to Pathea's cozy town-building RPG universe."
   },
   "4651830": {
-    "playersLabel": "Squad PvE",
+    "playersLabel": "1–4 Players",
     "squadBuckets": ["3-4p", "5p+"],
     "maxPlayersNum": 4,
     "coopModesExtra": ["online"],
@@ -524,5 +524,15 @@
     "genresExtra": ["Cozy & Sim", "RPG"],
     "featured": false,
     "whyCoop": "Zero-stress free-to-play cozy world with crossplay where friends cook together, hunt, farm, and decorate neighboring plots."
+  },
+  "5246700": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "RTS"],
+    "genresExtra": ["Strategy", "Action"],
+    "featured": false,
+    "whyCoop": "Modern-day RTS featuring three factions and up to 6-player online cooperative skirmishes and battles."
   }
 }

@@ -33,26 +33,12 @@
         <button class="nav-tab" data-tab="current" type="button">Current</button>
         <button class="nav-tab" data-tab="upcoming" type="button">Upcoming</button>
         <button class="nav-tab" data-tab="saved" type="button">
-          Squad List
-          <span class="saved-badge" id="savedCountBadge" hidden>0</span>
+          Saved
+          <span class="saved-badge is-empty" id="savedCountBadge">0</span>
         </button>
       </nav>
 
       <div class="nav-actions">
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/>
-            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-          </svg>
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search games..."
-            aria-label="Search PC co-op games"
-          />
-          <kbd class="search-kbd">/</kbd>
-        </div>
         <button class="btn-spin" id="spinBtn" type="button" title="Pick a random game from the current view">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M4 6h4l2 4-2 4H4M16 6h-3l-1.5 3M16 14h-3l-1.5-3M14 4l2 2-2 2M14 12l2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -111,6 +97,20 @@
         </div>
 
         <div class="view-controls">
+          <div class="search-wrap catalog-search">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search games, studios..."
+              aria-label="Search PC co-op games"
+            />
+            <kbd class="search-kbd">/</kbd>
+          </div>
           <div class="sort-wrap">
             <label for="sortSelect" class="sr-only">Sort games</label>
             <select id="sortSelect" class="sort-select">

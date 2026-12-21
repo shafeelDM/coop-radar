@@ -483,7 +483,7 @@
     const priceCls = g.isFree ? "free" : g.price === "TBA" ? "tba" : "";
     const seenTags = new Set();
     const tags = [];
-    g.coopTags.slice(0, 3).forEach((t) => {
+    g.coopTags.slice(0, 2).forEach((t) => {
       const key = t.toLowerCase();
       if (seenTags.has(key)) return;
       seenTags.add(key);
@@ -496,7 +496,7 @@
       tags.push(`<span class="${cls}">${escapeHtml(t)}</span>`);
     });
     g.genres.forEach((genre) => {
-      if (tags.length >= 4) return;
+      if (tags.length >= 3) return;
       const key = genre.toLowerCase();
       if (seenTags.has(key)) return;
       seenTags.add(key);

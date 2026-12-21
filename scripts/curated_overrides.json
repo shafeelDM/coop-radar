@@ -1,0 +1,238 @@
+{
+  "2694490": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "HDR"],
+    "genresExtra": ["RPG", "Action"],
+    "featured": true,
+    "statusLabelOverride": "1.0 Out Now",
+    "whyCoop": "Its full 1.0 launch makes Wraeclast's campaign, brutal boss fights, and deep build-crafting one of the biggest free-to-play PC squad destinations of the year."
+  },
+  "5322830": {
+    "playersLabel": "1–3 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 3,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Full Controller"],
+    "genresExtra": ["RPG", "Action"],
+    "featured": true,
+    "releaseDateOverride": "2027 (TBA)",
+    "statusLabelOverride": "Coming 2027",
+    "sortDateOverride": "2027-09-01",
+    "whyCoop": "Built around tight 3-player runic combat, puzzle dungeons, and loot-hunting with cross-platform play and no live-service bloat."
+  },
+  "1340720": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Full Controller"],
+    "genresExtra": ["Survival", "Horror", "Action"],
+    "featured": true,
+    "whyCoop": "Up to 4 players can share an untethered open world, manage base defenses together, and coordinate scavenging runs with crossplay."
+  },
+  "1962700": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Full Controller"],
+    "genresExtra": ["Survival", "Action"],
+    "featured": true,
+    "statusLabelOverride": "Early Access",
+    "whyCoop": "The series' first native 4-player online co-op with PC–Xbox crossplay transforms deep-sea exploration and base building into a shared expedition."
+  },
+  "3734220": {
+    "playersLabel": "1–2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "Optional PvP"],
+    "genresExtra": ["Shooter", "RPG", "Action"],
+    "featured": false,
+    "whyCoop": "Seamless 2-player campaign co-op lets you watch each other's backs through punishing gunfights — with an optional third-player invader twist."
+  },
+  "2272360": {
+    "playersLabel": "Co-op Squad",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 3,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Last Stand", "Skirmish"],
+    "genresExtra": ["Strategy", "Action"],
+    "featured": false,
+    "whyCoop": "Last Stand brings back wave-survival commander synergy alongside cooperative skirmishes for RTS squads looking for high-replay tactical sessions."
+  },
+  "3296060": {
+    "playersLabel": "1–2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online", "local"],
+    "coopTagsExtra": ["Online Co-op", "Split-Screen", "Remote Play Together"],
+    "genresExtra": ["Puzzle", "Cozy & Sim"],
+    "featured": false,
+    "whyCoop": "Native split-screen couch play, online co-op, and Remote Play Together make this an effortless duo puzzle night pick."
+  },
+  "1203620": {
+    "playersLabel": "1–16 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 16,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "Voxel Building"],
+    "genresExtra": ["Survival", "RPG", "Action"],
+    "featured": false,
+    "statusLabelOverride": "1.0 Out Now",
+    "whyCoop": "With its full 1.0 launch completed, it handles everything from cozy duo fortress building to huge 16-player Discord group worlds."
+  },
+  "1478500": {
+    "playersLabel": "2–12 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 12,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Proximity Chat"],
+    "genresExtra": ["Cozy & Sim", "Puzzle"],
+    "featured": false,
+    "whyCoop": "Up to 12 players with proximity chat and cross-platform play make this one of the funniest, lowest-stress hangout games on PC."
+  },
+  "1623730": {
+    "playersLabel": "1–4P (32P Servers)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 32,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Dedicated Servers"],
+    "genresExtra": ["Survival", "Action", "RPG"],
+    "featured": false,
+    "statusLabelOverride": "1.0 Out Now",
+    "whyCoop": "Standard 4-player co-op or 32-player dedicated servers with crossplay and Steam Workshop support keep friend groups busy for weeks."
+  },
+  "2868840": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "Turn-Based"],
+    "genresExtra": ["Strategy", "RPG"],
+    "featured": false,
+    "statusLabelOverride": "Early Access",
+    "whyCoop": "Up to 4 players coordinate deck synergies and multiplayer-specific cards at their own pace with no reflex pressure."
+  },
+  "2015270": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "local"],
+    "coopTagsExtra": ["Online Co-op", "Local Co-op", "Remote Play Together"],
+    "genresExtra": ["Action", "RPG"],
+    "featured": false,
+    "statusLabelOverride": "1.0 Out Now",
+    "whyCoop": "Fluid local couch co-op, online lobbies, and Remote Play Together make it a killer pick for fast, punchy 4-player runs."
+  },
+  "2129530": {
+    "playersLabel": "1–2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online", "local", "crossplay", "friends-pass"],
+    "coopTagsExtra": ["Online Co-op", "Split-Screen", "Crossplay", "Friend's Pass"],
+    "genresExtra": ["Horror", "Puzzle"],
+    "featured": false,
+    "whyCoop": "Only one copy is needed thanks to a crossplay Friend's Pass — plus full couch split-screen for maximum shared tension."
+  },
+  "1154030": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "1.0 Soon"],
+    "genresExtra": ["RPG", "Action"],
+    "featured": false,
+    "releaseDateOverride": "EA Aug 2025 · 1.0 Jan 19, 2027",
+    "statusLabelOverride": "1.0 · Jan 19, 2027",
+    "sortDateOverride": "2027-01-19",
+    "whyCoop": "Grab it in Early Access now or jump in for its 1.0 launch on January 19, 2027 with 4-player online hack-and-slash co-op."
+  },
+  "2861080": {
+    "playersLabel": "2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online", "local", "friends-pass"],
+    "coopTagsExtra": ["Online Co-op", "Split-Screen", "Friend's Pass"],
+    "genresExtra": ["Cozy & Sim", "Puzzle", "Horror"],
+    "featured": false,
+    "whyCoop": "Includes both local split-screen and a free Friend's Pass so a partner can join online at zero extra cost."
+  },
+  "3199500": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "local"],
+    "coopTagsExtra": ["Online Co-op", "LAN Co-op", "Full Controller"],
+    "genresExtra": ["Cozy & Sim", "RPG"],
+    "featured": false,
+    "whyCoop": "Brings full 4-player online and LAN story co-op to Pathea's cozy town-building RPG universe."
+  },
+  "4651830": {
+    "playersLabel": "Squad PvE",
+    "squadBuckets": ["3-4p", "5p+"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Open World", "PvE Shooter"],
+    "genresExtra": ["Shooter", "Action", "RPG"],
+    "featured": false,
+    "releaseDateOverride": "2027 (Beta Mar 2027)",
+    "statusLabelOverride": "2027 Beta",
+    "sortDateOverride": "2027-03-20",
+    "whyCoop": "Formerly known as Project LLL, it pairs tactical squad PvE combat with massive urban set pieces heading into its 2027 global beta."
+  },
+  "2719590": {
+    "playersLabel": "Shared World",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 16,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Open World", "Survival"],
+    "genresExtra": ["Survival", "Action"],
+    "featured": false,
+    "whyCoop": "One of Steam's most-wishlisted upcoming games, built from day one for carving out settlements and crossing vast continents together."
+  },
+  "1774880": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Action-Horror"],
+    "genresExtra": ["Horror", "Action", "Survival"],
+    "featured": false,
+    "whyCoop": "Weighty melee combat and unforgiving 4-player crossplay expeditions demand tight teamwork and smart gear choices."
+  },
+  "1818140": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Heist FPS", "Techno-Thriller"],
+    "genresExtra": ["Shooter", "Action"],
+    "featured": false,
+    "whyCoop": "Designed exclusively around planning, gearing up, and executing nerve-wracking cyberpunk heists with a dedicated crew."
+  },
+  "3230430": {
+    "playersLabel": "Shared World",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 8,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "RPG Shooter"],
+    "genresExtra": ["Shooter", "RPG", "Action"],
+    "featured": false,
+    "whyCoop": "Crossplay scientific expeditions and paradoxical boss battles built around uniting squads in a surreal retro-futuristic mystery."
+  },
+  "2001120": {
+    "playersLabel": "2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online", "local", "crossplay", "friends-pass"],
+    "coopTagsExtra": ["Online Co-op", "Split-Screen", "Crossplay", "Friend's Pass"],
+    "genresExtra": ["Action", "Puzzle"],
+    "featured": false,
+    "statusLabelOverride": "Essential Pick",
+    "whyCoop": "Still the gold standard for 2-player PC co-op — split-screen locally or online via a free crossplay Friend's Pass."
+  }
+}

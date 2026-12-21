@@ -1,0 +1,912 @@
+(() => {
+  const games = window.COOP_GAMES || [];
+  const meta = window.COOP_META || { updatedLabel: "Dec 20, 2026" };
+  const featuredGames = games.filter((g) => g.featured);
+  const STORAGE_KEY = "coop_radar_saved_v1";
+
+  const state = {
+    tab: "all",           // all | upcoming | released | saved
+    status: "all",        // all | released | early-access | upcoming
+    modes: new Set(),     // online | local | crossplay | friends-pass
+    squad: "any",         // any | 2p | 3-4p | 5p+
+    genre: "All",
+    search: "",
+    sort: "featured",     // featured | newest | upcoming | players | price | alpha
+    view: "grid",         // grid | roadmap
+    heroIndex: 0,
+    saved: loadSaved(),
+    sharedIds: null,      // Set<number> when viewing a ?squad=... share link
+    modalAppId: null,
+    lastFocused: null
+  };
+
+  let currentFiltered = [];
+  let heroTimer = null;
+  let toastTimer = null;
+
+  // DOM Elements
+  const el = {
+    heroMedia: document.getElementById("heroMedia"),
+    heroStatusText: document.getElementById("heroStatusText"),
+    heroTitle: document.getElementById("heroTitle"),
+    heroDesc: document.getElementById("heroDesc"),
+    heroMeta: document.getElementById("heroMeta"),
+    heroDetailsBtn: document.getElementById("heroDetailsBtn"),
+    heroSaveBtn: document.getElementById("heroSaveBtn"),
+    heroSteamLink: document.getElementById("heroSteamLink"),
+    heroSwitcher: document.getElementById("heroSwitcher"),
+    searchInput: document.getElementById("searchInput"),
+    sortSelect: document.getElementById("sortSelect"),
+    gamesContainer: document.getElementById("gamesContainer"),
+    emptyState: document.getElementById("emptyState"),
+    emptyResetBtn: document.getElementById("emptyResetBtn"),
+    clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+    sectionTitle: document.getElementById("sectionTitle"),
+    sectionSub: document.getElementById("sectionSub"),
+    savedCountBadge: document.getElementById("savedCountBadge"),
+    savedBanner: document.getElementById("savedBanner"),
+    savedBannerTitle: document.getElementById("savedBannerTitle"),
+    savedBannerSub: document.getElementById("savedBannerSub"),
+    savedBannerActions: document.getElementById("savedBannerActions"),
+    importSharedBtn: document.getElementById("importSharedBtn"),
+    shareListBtn: document.getElementById("shareListBtn"),
+    copyListBtn: document.getElementById("copyListBtn"),
+    clearSavedBtn: document.getElementById("clearSavedBtn"),
+    dataStamp: document.getElementById("dataStamp"),
+    footerStamp: document.getElementById("footerStamp"),
+    spinBtn: document.getElementById("spinBtn"),
+    modal: document.getElementById("gameModal"),
+    modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalMainImg: document.getElementById("modalMainImg"),
+    modalStatusBadge: document.getElementById("modalStatusBadge"),
+    modalThumbs: document.getElementById("modalThumbs"),
+    modalStudio: document.getElementById("modalStudio"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalPrice: document.getElementById("modalPrice"),
+    modalDesc: document.getElementById("modalDesc"),
+    modalWhy: document.getElementById("modalWhy"),
+    modalSpecs: document.getElementById("modalSpecs"),
+    modalTags: document.getElementById("modalTags"),
+    modalSteamBtn: document.getElementById("modalSteamBtn"),
+    modalSaveBtn: document.getElementById("modalSaveBtn"),
+    modalCopyBtn: document.getElementById("modalCopyBtn"),
+    modalPrevBtn: document.getElementById("modalPrevBtn"),
+    modalNextBtn: document.getElementById("modalNextBtn"),
+    toast: document.getElementById("toast")
+  };
+
+  function loadSaved() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function persistSaved() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.saved]));
+    } catch {
+      // ignore storage errors
+    }
+    el.savedCountBadge.textContent = String(state.saved.size);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toast.hidden = true;
+    }, 2400);
+  }
+
+  function steamUrl(appid) {
+    return `https://store.steampowered.com/app/${appid}/`;
+  }
+
+  // Stats strip counts
+  function renderStats() {
+    const outNow = games.filter((g) => g.status !== "upcoming").length;
+    const upcoming = games.filter((g) => g.status === "upcoming").length;
+    const local = games.filter((g) => g.coopModes.includes("local")).length;
+    const pass = games.filter((g) => g.coopModes.includes("friends-pass")).length;
+    document.getElementById("statTotal").textContent = String(games.length);
+    document.getElementById("statOut").textContent = String(outNow);
+    document.getElementById("statUpcoming").textContent = String(upcoming);
+    document.getElementById("statLocal").textContent = String(local);
+    document.getElementById("statPass").textContent = String(pass);
+  }
+
+  // Hero Spotlight
+  function renderHeroSwitcher() {
+    el.heroSwitcher.innerHTML = featuredGames
+      .map(
+        (g, idx) => `
+      <button
+        type="button"
+        class="switch-item ${idx === state.heroIndex ? "active" : ""}"
+        data-hero-idx="${idx}"
+        role="tab"
+        aria-selected="${idx === state.heroIndex}"
+      >
+        <img class="switch-thumb" src="${escapeHtml(g.headerImage)}" alt="" loading="lazy" />
+        <span class="switch-info">
+          <span class="switch-name">${escapeHtml(g.name)}</span>
+          <span class="switch-sub">${escapeHtml(g.statusLabel)}</span>
+        </span>
+      </button>`
+      )
+      .join("");
+  }
+
+  function renderHero() {
+    const g = featuredGames[state.heroIndex];
+    if (!g) return;
+
+    el.heroMedia.classList.add("is-transitioning");
+    const bgUrl = g.heroImage || g.headerImage;
+    setTimeout(() => {
+      el.heroMedia.style.backgroundImage = `url("${bgUrl}")`;
+      el.heroMedia.classList.remove("is-transitioning");
+    }, 120);
+
+    el.heroStatusText.textContent =
+      g.statusLabel.toLowerCase() === g.releaseDate.toLowerCase()
+        ? `Upcoming · ${g.releaseDate}`
+        : `${g.statusLabel} · ${g.releaseDate}`;
+    el.heroTitle.textContent = g.name;
+    el.heroDesc.textContent = g.description;
+    el.heroSteamLink.href = steamUrl(g.appid);
+
+    const chips = [
+      `<span class="meta-chip">${escapeHtml(g.playersLabel)}</span>`,
+      `<span class="meta-chip">${escapeHtml(g.price)}</span>`
+    ];
+    if (g.coopModes.includes("crossplay")) {
+      chips.push(`<span class="meta-chip cyan">Crossplay</span>`);
+    }
+    if (g.status === "early-access") {
+      chips.push(`<span class="meta-chip amber">Early Access</span>`);
+    }
+    g.genres.slice(0, 2).forEach((genre) => {
+      chips.push(`<span class="meta-chip">${escapeHtml(genre)}</span>`);
+    });
+    el.heroMeta.innerHTML = chips.join("");
+
+    updateHeroSaveButton();
+    renderHeroSwitcher();
+  }
+
+  function updateHeroSaveButton() {
+    const g = featuredGames[state.heroIndex];
+    if (!g) return;
+    const isSaved = state.saved.has(g.appid);
+    el.heroSaveBtn.classList.toggle("saved", isSaved);
+    el.heroSaveBtn.querySelector("span").textContent = isSaved
+      ? "Saved to Squad List"
+      : "Save to Squad List";
+  }
+
+  function startHeroRotation() {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(() => {
+      if (state.modalAppId !== null) return;
+      state.heroIndex = (state.heroIndex + 1) % featuredGames.length;
+      renderHero();
+    }, 9000);
+  }
+
+  function activeSquadSet() {
+    return state.sharedIds && state.sharedIds.size > 0 ? state.sharedIds : state.saved;
+  }
+
+  function applyMetaStamps() {
+    const label = meta.updatedLabel || "Dec 20, 2026";
+    if (el.dataStamp) el.dataStamp.textContent = `Auto-updated · ${label}`;
+    if (el.footerStamp) el.footerStamp.textContent = `last updated ${label}`;
+  }
+
+  function loadSharedFromUrl() {
+    try {
+      const param = new URLSearchParams(window.location.search).get("squad");
+      if (!param) return;
+      const validIds = new Set(games.map((g) => g.appid));
+      const parsed = param
+        .split(",")
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isInteger(n) && validIds.has(n));
+      if (parsed.length > 0) {
+        state.sharedIds = new Set(parsed);
+        state.tab = "saved";
+      }
+    } catch {
+      // ignore malformed URL params
+    }
+  }
+
+  // Filtering & Sorting
+  function getFilteredGames() {
+    const q = state.search.trim().toLowerCase();
+    const squadSet = activeSquadSet();
+
+    const filtered = games.filter((g) => {
+      if (state.tab === "saved" && !squadSet.has(g.appid)) return false;
+      if (state.tab === "upcoming" && g.status !== "upcoming") return false;
+      if (state.tab === "released" && g.status === "upcoming") return false;
+
+      if (state.status !== "all" && g.status !== state.status) return false;
+      if (state.squad !== "any" && !g.squadBuckets.includes(state.squad)) return false;
+      if (state.genre !== "All" && !g.genres.includes(state.genre)) return false;
+
+      for (const m of state.modes) {
+        if (!g.coopModes.includes(m)) return false;
+      }
+
+      if (q) {
+        const hay = [
+          g.name,
+          g.developer,
+          g.publisher,
+          g.description,
+          g.genres.join(" "),
+          g.coopTags.join(" ")
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+
+    const sorted = [...filtered];
+    switch (state.sort) {
+      case "newest":
+        sorted.sort((a, b) => b.sortDate.localeCompare(a.sortDate));
+        break;
+      case "upcoming":
+        sorted.sort((a, b) => {
+          const rank = (g) => (g.status === "upcoming" ? 0 : g.status === "early-access" ? 1 : 2);
+          if (rank(a) !== rank(b)) return rank(a) - rank(b);
+          return a.sortDate.localeCompare(b.sortDate);
+        });
+        break;
+      case "players":
+        sorted.sort((a, b) => b.maxPlayersNum - a.maxPlayersNum || a.name.localeCompare(b.name));
+        break;
+      case "price":
+        sorted.sort((a, b) => a.priceValue - b.priceValue || a.name.localeCompare(b.name));
+        break;
+      case "alpha":
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case "featured":
+      default:
+        sorted.sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
+          return b.sortDate.localeCompare(a.sortDate);
+        });
+        break;
+    }
+
+    return sorted;
+  }
+
+  function hasActiveFilters() {
+    return (
+      state.status !== "all" ||
+      state.modes.size > 0 ||
+      state.squad !== "any" ||
+      state.genre !== "All" ||
+      state.search.trim().length > 0
+    );
+  }
+
+  function renderHeaderCopy(count) {
+    const isViewingShared = Boolean(state.sharedIds && state.sharedIds.size > 0);
+    const map = {
+      all: ["Discover PC Co-op", `${count} verified game${count === 1 ? "" : "s"} — new releases, early access hits, and upcoming launches.`],
+      upcoming: ["Upcoming PC Co-op", `${count} anticipated title${count === 1 ? "" : "s"} scheduled for launch & beyond.`],
+      released: ["New & Playable Now", `${count} co-op game${count === 1 ? "" : "s"} you can launch with friends tonight.`],
+      saved: [
+        isViewingShared ? "Shared Squad List" : "Your Squad List",
+        `${count} ${isViewingShared ? "shared" : "saved"} title${count === 1 ? "" : "s"} ready for game night.`
+      ]
+    };
+    const [title, sub] = map[state.tab] || map.all;
+    el.sectionTitle.textContent = title;
+    el.sectionSub.textContent = sub;
+
+    if (state.tab === "saved") {
+      el.savedBanner.hidden = false;
+      const squadSet = activeSquadSet();
+      const savedGames = games.filter((g) => squadSet.has(g.appid));
+      if (savedGames.length === 0) {
+        el.savedBannerTitle.textContent = "Your Squad List is empty";
+        el.savedBannerSub.textContent = "Bookmark games across the catalog to compare players, prices, and share a shortlist.";
+        el.savedBannerActions.hidden = true;
+      } else {
+        const knownCost = savedGames
+          .filter((g) => !g.isFree && g.priceValue < 900)
+          .reduce((acc, g) => acc + g.priceValue, 0);
+        const freeCount = savedGames.filter((g) => g.isFree).length;
+        const parts = [`${savedGames.length} game${savedGames.length === 1 ? "" : "s"} ${isViewingShared ? "shared" : "saved"}`];
+        if (freeCount > 0) parts.push(`${freeCount} Free to Play`);
+        if (knownCost > 0) parts.push(`$${knownCost.toFixed(2)} est. for 1 copy of priced titles`);
+        el.savedBannerTitle.textContent = isViewingShared
+          ? "Viewing shared Squad List"
+          : "Ready to share with your group";
+        el.savedBannerSub.textContent = parts.join(" · ");
+        el.savedBannerActions.hidden = false;
+        el.importSharedBtn.hidden = !isViewingShared;
+        el.shareListBtn.hidden = isViewingShared;
+        el.clearSavedBtn.textContent = isViewingShared ? "Exit Shared View" : "Clear List";
+      }
+    } else {
+      el.savedBanner.hidden = true;
+    }
+  }
+
+  function renderGrid(list) {
+    el.gamesContainer.className = "games-grid";
+    el.gamesContainer.innerHTML = list
+      .map((g, i) => {
+        const saved = state.saved.has(g.appid);
+        const priceCls = g.isFree ? "free" : g.price === "TBA" ? "tba" : "";
+        const seenTags = new Set();
+        const tags = [];
+        g.coopTags.slice(0, 3).forEach((t) => {
+          const key = t.toLowerCase();
+          if (seenTags.has(key)) return;
+          seenTags.add(key);
+          const cls =
+            t === "Friend's Pass"
+              ? "tag pass"
+              : t === "Crossplay" || t === "Split-Screen"
+              ? "tag highlight"
+              : "tag";
+          tags.push(`<span class="${cls}">${escapeHtml(t)}</span>`);
+        });
+        g.genres.forEach((genre) => {
+          if (tags.length >= 4) return;
+          const key = genre.toLowerCase();
+          if (seenTags.has(key)) return;
+          seenTags.add(key);
+          tags.push(`<span class="tag">${escapeHtml(genre)}</span>`);
+        });
+
+        return `
+        <article class="game-card" data-appid="${g.appid}" tabindex="0" style="animation-delay:${Math.min(i * 22, 240)}ms">
+          <div class="card-media">
+            <img src="${escapeHtml(g.headerImage)}" alt="${escapeHtml(g.name)} cover art" loading="lazy" />
+            <span class="status-badge ${g.status}">${escapeHtml(g.statusLabel)}</span>
+            <button
+              type="button"
+              class="save-icon-btn ${saved ? "saved" : ""}"
+              data-save-appid="${g.appid}"
+              aria-label="${saved ? "Remove from" : "Save to"} Squad List"
+              title="${saved ? "Remove from Squad List" : "Save to Squad List"}"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5h10a1 1 0 0 1 1 1v12l-6-3.5L4 16.5v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <h3 class="card-title">${escapeHtml(g.name)}</h3>
+              <span class="card-price ${priceCls}">${escapeHtml(g.price)}</span>
+            </div>
+            <div class="card-studio">${escapeHtml(g.developer)}</div>
+            <p class="card-desc">${escapeHtml(g.description)}</p>
+            <div class="card-tags">${tags.join("")}</div>
+            <div class="card-footer">
+              <span class="card-players">${escapeHtml(g.playersLabel)}</span>
+              <span>${escapeHtml(g.releaseDate)}</span>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderRoadmap(list) {
+    el.gamesContainer.className = "games-roadmap";
+    const groupMap = new Map();
+    list.forEach((g) => {
+      const label = g.roadmapGroup || "More Titles";
+      const orderVal = typeof g.roadmapOrder === "number" ? g.roadmapOrder : 99;
+      if (!groupMap.has(label)) {
+        groupMap.set(label, { order: orderVal, items: [] });
+      }
+      const bucket = groupMap.get(label);
+      bucket.order = Math.min(bucket.order, orderVal);
+      bucket.items.push(g);
+    });
+
+    const sortedGroups = [...groupMap.entries()].sort((a, b) => a[1].order - b[1].order);
+    const html = [];
+    for (const [label, bucket] of sortedGroups) {
+      const items = [...bucket.items].sort((a, b) => {
+        if (a.status === "upcoming" && b.status === "upcoming") {
+          return a.sortDate.localeCompare(b.sortDate);
+        }
+        return b.sortDate.localeCompare(a.sortDate);
+      });
+      if (items.length === 0) continue;
+      html.push(`
+        <section class="roadmap-group">
+          <div class="roadmap-head">
+            <h3>${escapeHtml(label)}</h3>
+            <span class="roadmap-count">${items.length} title${items.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="roadmap-list">
+            ${items
+              .map(
+                (g) => `
+              <div class="roadmap-row" data-appid="${g.appid}" tabindex="0">
+                <span class="roadmap-date">${escapeHtml(g.releaseDate)}</span>
+                <img class="roadmap-thumb" src="${escapeHtml(g.headerImage)}" alt="" loading="lazy" />
+                <div class="roadmap-info">
+                  <h4>${escapeHtml(g.name)}</h4>
+                  <p>${escapeHtml(g.developer)} · ${escapeHtml(g.genres.join(", "))}</p>
+                </div>
+                <div class="roadmap-right">
+                  <span class="tag">${escapeHtml(g.playersLabel)}</span>
+                  <span class="card-price ${g.isFree ? "free" : g.price === "TBA" ? "tba" : ""}">${escapeHtml(g.price)}</span>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </section>`);
+    }
+    el.gamesContainer.innerHTML = html.join("");
+  }
+
+  function render() {
+    currentFiltered = getFilteredGames();
+    renderHeaderCopy(currentFiltered.length);
+    el.clearFiltersBtn.hidden = !hasActiveFilters();
+
+    if (currentFiltered.length === 0) {
+      el.gamesContainer.innerHTML = "";
+      el.emptyState.hidden = state.tab === "saved" && state.saved.size === 0 && !hasActiveFilters();
+      return;
+    }
+
+    el.emptyState.hidden = true;
+    if (state.view === "roadmap") {
+      renderRoadmap(currentFiltered);
+    } else {
+      renderGrid(currentFiltered);
+    }
+  }
+
+  // Toggle saved state
+  function toggleSave(appid) {
+    const g = games.find((x) => x.appid === appid);
+    if (!g) return;
+    if (state.saved.has(appid)) {
+      state.saved.delete(appid);
+      showToast(`Removed ${g.name} from Squad List`);
+    } else {
+      state.saved.add(appid);
+      showToast(`Saved ${g.name} to Squad List`);
+    }
+    persistSaved();
+    updateHeroSaveButton();
+    if (state.modalAppId === appid) updateModalSaveBtn(appid);
+    render();
+  }
+
+  // Modal
+  function updateModalSaveBtn(appid) {
+    const saved = state.saved.has(appid);
+    el.modalSaveBtn.classList.toggle("saved", saved);
+    el.modalSaveBtn.textContent = saved ? "✓ Saved to Squad List" : "Save to Squad List";
+  }
+
+  function openModal(appid) {
+    const g = games.find((x) => x.appid === appid);
+    if (!g) return;
+
+    if (state.modalAppId === null) {
+      state.lastFocused = document.activeElement;
+    }
+    state.modalAppId = appid;
+
+    const galleryImgs = [g.headerImage, ...g.screenshots];
+    el.modalMainImg.src = g.screenshots[0]
+      ? g.screenshots[0].replace(".600x338.jpg", ".1920x1080.jpg")
+      : g.headerImage;
+    el.modalMainImg.onerror = () => {
+      el.modalMainImg.onerror = null;
+      el.modalMainImg.src = g.headerImage;
+    };
+    el.modalMainImg.alt = `${g.name} screenshot`;
+
+    el.modalStatusBadge.textContent = g.statusLabel;
+    el.modalThumbs.innerHTML = galleryImgs
+      .map(
+        (src, i) => `
+      <button type="button" class="modal-thumb-btn ${i === 1 ? "active" : ""}" data-thumb-src="${escapeHtml(src)}" aria-label="View image ${i + 1}">
+        <img src="${escapeHtml(src)}" alt="" />
+      </button>`
+      )
+      .join("");
+
+    el.modalStudio.textContent = `${g.developer} · Published by ${g.publisher}`;
+    el.modalTitle.textContent = g.name;
+    el.modalPrice.textContent = g.price;
+    el.modalDesc.textContent = g.description;
+    el.modalWhy.textContent = g.whyCoop;
+
+    const specs = [
+      ["Release", g.releaseDate],
+      ["Squad Size", g.playersLabel],
+      ["Local / Couch", g.coopModes.includes("local") ? "Supported" : "Online Only"],
+      ["Crossplay", g.coopModes.includes("crossplay") ? "Yes" : "PC / TBA"]
+    ];
+    el.modalSpecs.innerHTML = specs
+      .map(
+        ([k, v]) => `
+      <div class="spec-box">
+        <span class="spec-label">${escapeHtml(k)}</span>
+        <span class="spec-val">${escapeHtml(v)}</span>
+      </div>`
+      )
+      .join("");
+
+    el.modalTags.innerHTML = [...new Set([...g.coopTags, ...g.genres])]
+      .map((t) => {
+        const cls =
+          t === "Friend's Pass"
+            ? "tag pass"
+            : t === "Crossplay" || t === "Split-Screen"
+            ? "tag highlight"
+            : "tag";
+        return `<span class="${cls}">${escapeHtml(t)}</span>`;
+      })
+      .join("");
+
+    el.modalSteamBtn.href = steamUrl(g.appid);
+    updateModalSaveBtn(appid);
+
+    el.modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    el.modalCloseBtn.focus();
+  }
+
+  function closeModal() {
+    el.modal.hidden = true;
+    document.body.style.overflow = "";
+    state.modalAppId = null;
+    if (state.lastFocused && typeof state.lastFocused.focus === "function") {
+      state.lastFocused.focus();
+    }
+  }
+
+  function stepModal(delta) {
+    const list = currentFiltered.length > 0 ? currentFiltered : games;
+    const idx = list.findIndex((g) => g.appid === state.modalAppId);
+    if (idx === -1) return;
+    const next = list[(idx + delta + list.length) % list.length];
+    openModal(next.appid);
+  }
+
+  function resetAllFilters() {
+    state.status = "all";
+    state.modes.clear();
+    state.squad = "any";
+    state.genre = "All";
+    state.search = "";
+    el.searchInput.value = "";
+    syncFilterUI();
+    render();
+  }
+
+  function syncFilterUI() {
+    document.querySelectorAll(".nav-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+    });
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.classList.toggle("active", state.modes.has(b.dataset.mode));
+    });
+    document.querySelectorAll("[data-squad]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.squad === state.squad);
+    });
+    document.querySelectorAll("[data-status]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.status === state.status);
+    });
+    document.querySelectorAll("[data-genre]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.genre === state.genre);
+    });
+    document.querySelectorAll("[data-view]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === state.view);
+    });
+  }
+
+  // Event Listeners
+  function bindEvents() {
+    // Nav tabs
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tab !== "saved" && state.sharedIds) {
+          state.sharedIds = null;
+          history.replaceState(null, "", window.location.pathname);
+        }
+        state.tab = btn.dataset.tab;
+        syncFilterUI();
+        render();
+        document.getElementById("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Search
+    el.searchInput.addEventListener("input", () => {
+      state.search = el.searchInput.value;
+      render();
+    });
+
+    // Sort
+    el.sortSelect.addEventListener("change", () => {
+      state.sort = el.sortSelect.value;
+      render();
+    });
+
+    // View toggle
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    // Co-op modes (multi-toggle)
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.mode;
+        if (state.modes.has(m)) state.modes.delete(m);
+        else state.modes.add(m);
+        syncFilterUI();
+        render();
+      });
+    });
+
+    // Squad size
+    document.querySelectorAll("[data-squad]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.squad = btn.dataset.squad;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    // Status
+    document.querySelectorAll("[data-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.status = btn.dataset.status;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    // Genres
+    document.querySelectorAll("[data-genre]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.genre = btn.dataset.genre;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    // Reset buttons
+    el.clearFiltersBtn.addEventListener("click", resetAllFilters);
+    el.emptyResetBtn.addEventListener("click", () => {
+      state.tab = "all";
+      resetAllFilters();
+    });
+
+    // Hero buttons
+    el.heroDetailsBtn.addEventListener("click", () => {
+      const g = featuredGames[state.heroIndex];
+      if (g) openModal(g.appid);
+    });
+    el.heroSaveBtn.addEventListener("click", () => {
+      const g = featuredGames[state.heroIndex];
+      if (g) toggleSave(g.appid);
+    });
+    el.heroSwitcher.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hero-idx]");
+      if (!btn) return;
+      state.heroIndex = Number(btn.dataset.heroIdx);
+      renderHero();
+      startHeroRotation();
+    });
+
+    // Spin for tonight
+    el.spinBtn.addEventListener("click", () => {
+      const pool = currentFiltered.length > 0 ? currentFiltered : games;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick) {
+        openModal(pick.appid);
+        showToast(`Tonight's pick: ${pick.name}`);
+      }
+    });
+
+    // Card clicks (delegation)
+    el.gamesContainer.addEventListener("click", (e) => {
+      const saveBtn = e.target.closest("[data-save-appid]");
+      if (saveBtn) {
+        e.stopPropagation();
+        toggleSave(Number(saveBtn.dataset.saveAppid));
+        return;
+      }
+      const card = e.target.closest("[data-appid]");
+      if (card) openModal(Number(card.dataset.appid));
+    });
+
+    el.gamesContainer.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const card = e.target.closest("[data-appid]");
+        if (card && !e.target.closest("[data-save-appid]")) {
+          e.preventDefault();
+          openModal(Number(card.dataset.appid));
+        }
+      }
+    });
+
+    // Saved list utility buttons
+    el.importSharedBtn.addEventListener("click", () => {
+      if (!state.sharedIds) return;
+      state.sharedIds.forEach((id) => state.saved.add(id));
+      state.sharedIds = null;
+      history.replaceState(null, "", window.location.pathname);
+      persistSaved();
+      updateHeroSaveButton();
+      render();
+      showToast("Saved shared games to your Squad List!");
+    });
+
+    el.shareListBtn.addEventListener("click", async () => {
+      const ids = [...activeSquadSet()];
+      if (ids.length === 0) return;
+      const base =
+        window.location.origin && window.location.origin !== "null"
+          ? `${window.location.origin}${window.location.pathname}`
+          : window.location.href.split("?")[0];
+      const url = `${base}?squad=${ids.join(",")}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Share link copied — send it to your brother!");
+      } catch {
+        showToast(`Share URL: ${url}`);
+      }
+    });
+
+    el.copyListBtn.addEventListener("click", async () => {
+      const squadSet = activeSquadSet();
+      const list = games.filter((g) => squadSet.has(g.appid));
+      const shareBase =
+        window.location.origin && window.location.origin !== "null"
+          ? `${window.location.origin}${window.location.pathname}?squad=${list.map((g) => g.appid).join(",")}`
+          : "";
+      const lines = [
+        "**PC Co-op Squad List (via CO-OP RADAR)**",
+        ...list.map((g) => `• ${g.name} (${g.playersLabel} · ${g.price}) — ${steamUrl(g.appid)}`),
+        ...(shareBase ? ["", `Open list: ${shareBase}`] : [])
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Copied Squad List for Discord!");
+      } catch {
+        showToast("Select & copy from your browser");
+      }
+    });
+
+    el.clearSavedBtn.addEventListener("click", () => {
+      if (state.sharedIds) {
+        state.sharedIds = null;
+        history.replaceState(null, "", window.location.pathname);
+        render();
+        showToast("Returned to your Squad List");
+        return;
+      }
+      state.saved.clear();
+      persistSaved();
+      updateHeroSaveButton();
+      render();
+      showToast("Squad List cleared");
+    });
+
+    // Footer quick filters
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = btn.dataset.quick;
+        state.tab = "all";
+        resetAllFilters();
+        if (q === "upcoming") state.status = "upcoming";
+        else state.modes.add(q);
+        syncFilterUI();
+        render();
+        document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    // Modal controls
+    el.modalCloseBtn.addEventListener("click", closeModal);
+    el.modal.addEventListener("click", (e) => {
+      if (e.target === el.modal) closeModal();
+    });
+    el.modalThumbs.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-thumb-src]");
+      if (!btn) return;
+      const src = btn.dataset.thumbSrc;
+      el.modalMainImg.src = src.replace(".600x338.jpg", ".1920x1080.jpg");
+      el.modalThumbs.querySelectorAll(".modal-thumb-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+    el.modalSaveBtn.addEventListener("click", () => {
+      if (state.modalAppId !== null) toggleSave(state.modalAppId);
+    });
+    el.modalCopyBtn.addEventListener("click", async () => {
+      if (state.modalAppId === null) return;
+      try {
+        await navigator.clipboard.writeText(steamUrl(state.modalAppId));
+        showToast("Steam link copied!");
+      } catch {
+        showToast("Link: " + steamUrl(state.modalAppId));
+      }
+    });
+    el.modalPrevBtn.addEventListener("click", () => stepModal(-1));
+    el.modalNextBtn.addEventListener("click", () => stepModal(1));
+
+    // Global keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === "Escape" && state.modalAppId !== null) {
+        closeModal();
+        return;
+      }
+      if (state.modalAppId !== null) {
+        if (e.key === "ArrowLeft") stepModal(-1);
+        if (e.key === "ArrowRight") stepModal(1);
+        return;
+      }
+      if ((e.key === "/" || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey))) && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        el.searchInput.focus();
+      }
+    });
+  }
+
+  // Initialize
+  applyMetaStamps();
+  loadSharedFromUrl();
+  persistSaved();
+  syncFilterUI();
+  renderStats();
+  renderHero();
+  render();
+  bindEvents();
+  startHeroRotation();
+  if (state.sharedIds && state.sharedIds.size > 0) {
+    setTimeout(() => {
+      document.getElementById("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+  }
+})();

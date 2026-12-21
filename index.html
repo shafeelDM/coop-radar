@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO-OP RADAR — New &amp; Upcoming PC Co-op Games</title>
+  <meta name="description" content="Discover new and upcoming co-op games on PC. Filter by online, couch split-screen, crossplay, Friend's Pass, squad size, and release window." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="brandHome" aria-label="CO-OP RADAR Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.75" opacity="0.35"/>
+            <circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.75" opacity="0.65"/>
+            <path d="M14 14L22 7" stroke="#c8ff32" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2.2" fill="#c8ff32"/>
+            <circle cx="20" cy="8.5" r="2" fill="#c8ff32"/>
+          </svg>
+        </span>
+        <span class="brand-text">CO-OP<span>RADAR</span></span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary sections">
+        <button class="nav-tab active" data-tab="all" type="button">Discover</button>
+        <button class="nav-tab" data-tab="upcoming" type="button">Upcoming</button>
+        <button class="nav-tab" data-tab="released" type="button">New Releases</button>
+        <button class="nav-tab" data-tab="saved" type="button">
+          Squad List
+          <span class="saved-badge" id="savedCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search games, studios..."
+            aria-label="Search PC co-op games"
+          />
+          <kbd class="search-kbd">/</kbd>
+        </div>
+        <button class="btn-spin" id="spinBtn" type="button" title="Pick a random game from the current view">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 6h4l2 4-2 4H4M16 6h-3l-1.5 3M16 14h-3l-1.5-3M14 4l2 2-2 2M14 12l2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Pick Tonight</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Spotlight -->
+    <section class="hero" aria-label="Featured PC co-op spotlight">
+      <div class="hero-media" id="heroMedia"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <div class="hero-eyebrow" id="heroEyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="heroStatusText">1.0 Out Now · Dec 11, 2026</span>
+          </div>
+          <h1 class="hero-title" id="heroTitle">Path of Exile 2</h1>
+          <p class="hero-desc" id="heroDesc">
+            Path of Exile 2 is a next-generation Action RPG from Grinding Gear Games, featuring seamless co-op for up to six players across the dark world of Wraeclast.
+          </p>
+          <div class="hero-meta" id="heroMeta"></div>
+          <div class="hero-cta">
+            <button class="btn-primary" id="heroDetailsBtn" type="button">
+              Inspect Game
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 10h10M11 6l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="btn-secondary" id="heroSaveBtn" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5h10a1 1 0 0 1 1 1v12l-6-3.5L4 16.5v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>Save to Squad List</span>
+            </button>
+            <a class="btn-ghost" id="heroSteamLink" href="https://store.steampowered.com/app/2694490/" target="_blank" rel="noopener noreferrer">
+              Steam Store ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-switcher" id="heroSwitcher" role="tablist" aria-label="Spotlight games"></div>
+      </div>
+    </section>
+
+    <!-- Live Snapshot Strip -->
+    <section class="stats-strip" aria-label="Catalog highlights">
+      <div class="container stats-inner">
+        <div class="stat-item">
+          <span class="stat-num" id="statTotal">22</span>
+          <span class="stat-label">Verified PC Titles</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statOut">12</span>
+          <span class="stat-label">Playable Now</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statUpcoming">9</span>
+          <span class="stat-label">Upcoming 2027 &amp; TBA</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statLocal">5</span>
+          <span class="stat-label">Couch / Split-Screen</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statPass">3</span>
+          <span class="stat-label">Free Friend's Pass</span>
+        </div>
+        <div class="stat-stamp" id="dataStamp">Auto-updated · Dec 20, 2026</div>
+      </div>
+    </section>
+
+    <!-- Controls & Discovery Section -->
+    <section class="catalog container" id="catalog">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="sectionTitle">Discover PC Co-op</h2>
+          <p class="section-sub" id="sectionSub">Showing all new releases, early access standouts, and upcoming launches.</p>
+        </div>
+
+        <div class="view-controls">
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sr-only">Sort games</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="featured">Sort: Featured</option>
+              <option value="newest">Release: Newest First</option>
+              <option value="upcoming">Release: Upcoming Soon</option>
+              <option value="players">Squad Size: Largest</option>
+              <option value="price">Price: Low to High</option>
+              <option value="alpha">Title: A → Z</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Layout view">
+            <button class="view-btn active" data-view="grid" type="button" title="Grid View">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="10.5" y="2" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="2" y="10.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <span>Grid</span>
+            </button>
+            <button class="view-btn" data-view="roadmap" type="button" title="Release Roadmap View">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 4.5h12M3 9h9M3 13.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span>Roadmap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Co-op mode filters">
+          <span class="filter-label">Mode</span>
+          <button class="pill" data-mode="online" type="button">Online</button>
+          <button class="pill" data-mode="local" type="button">Split-Screen</button>
+          <button class="pill" data-mode="crossplay" type="button">Crossplay</button>
+          <button class="pill" data-mode="friends-pass" type="button">Friend's Pass</button>
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Squad size filters">
+          <span class="filter-label">Squad</span>
+          <button class="pill active" data-squad="any" type="button">Any</button>
+          <button class="pill" data-squad="2p" type="button">2P</button>
+          <button class="pill" data-squad="3-4p" type="button">3–4P</button>
+          <button class="pill" data-squad="5p+" type="button">5+P</button>
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Status filters">
+          <span class="filter-label">Status</span>
+          <button class="pill active" data-status="all" type="button">All</button>
+          <button class="pill" data-status="released" type="button">Out Now</button>
+          <button class="pill" data-status="early-access" type="button">Early Access</button>
+          <button class="pill" data-status="upcoming" type="button">Upcoming</button>
+        </div>
+      </div>
+
+      <!-- Genre Strip -->
+      <div class="genre-row" role="group" aria-label="Genre filters">
+        <button class="genre-chip active" data-genre="All" type="button">All Genres</button>
+        <button class="genre-chip" data-genre="Action" type="button">Action</button>
+        <button class="genre-chip" data-genre="RPG" type="button">RPG</button>
+        <button class="genre-chip" data-genre="Survival" type="button">Survival</button>
+        <button class="genre-chip" data-genre="Shooter" type="button">Shooter</button>
+        <button class="genre-chip" data-genre="Horror" type="button">Horror</button>
+        <button class="genre-chip" data-genre="Strategy" type="button">Strategy</button>
+        <button class="genre-chip" data-genre="Puzzle" type="button">Puzzle</button>
+        <button class="genre-chip" data-genre="Cozy & Sim" type="button">Cozy &amp; Sim</button>
+        <button class="clear-filters" id="clearFiltersBtn" type="button" hidden>Reset filters</button>
+      </div>
+
+      <!-- Saved Squad List Utility Banner (shown only on Squad List tab) -->
+      <div class="saved-banner" id="savedBanner" hidden>
+        <div class="saved-banner-info">
+          <strong id="savedBannerTitle">Your Squad List is empty</strong>
+          <span id="savedBannerSub">Click the bookmark icon on any game to build a shortlist for game night.</span>
+        </div>
+        <div class="saved-banner-actions" id="savedBannerActions" hidden>
+          <button class="btn-primary btn-sm" id="importSharedBtn" type="button" hidden>Save all to my list</button>
+          <button class="btn-primary btn-sm" id="shareListBtn" type="button">Share Link</button>
+          <button class="btn-secondary btn-sm" id="copyListBtn" type="button">Copy for Discord</button>
+          <button class="btn-ghost btn-sm" id="clearSavedBtn" type="button">Clear List</button>
+        </div>
+      </div>
+
+      <!-- Game Results -->
+      <div id="gamesContainer" class="games-grid" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">◎</div>
+        <h3>No co-op games match those filters</h3>
+        <p>Try widening your squad size, clearing a genre chip, or searching another keyword.</p>
+        <button class="btn-primary" id="emptyResetBtn" type="button">Show all games</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">CO-OP<span>RADAR</span></span>
+        <p>Curated &amp; auto-updated guide to new &amp; upcoming cooperative PC games. Artwork, pricing, and release windows pulled directly from Steam Store listings (<span id="footerStamp">last updated Dec 20, 2026</span>).</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>Quick Filters</h4>
+          <button type="button" data-quick="friends-pass">Friend's Pass Games</button>
+          <button type="button" data-quick="local">Couch / Split-Screen</button>
+          <button type="button" data-quick="crossplay">Crossplay Titles</button>
+          <button type="button" data-quick="upcoming">2027 &amp; Upcoming</button>
+        </div>
+        <div>
+          <h4>Keyboard</h4>
+          <p><kbd>/</kbd> Search catalog</p>
+          <p><kbd>Esc</kbd> Close details</p>
+          <p><kbd>←</kbd> <kbd>→</kbd> Browse games</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Game Detail Modal -->
+  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close game details">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="modal-gallery">
+        <div class="modal-main-img-wrap">
+          <img id="modalMainImg" src="" alt="" />
+          <span class="modal-badge" id="modalStatusBadge"></span>
+        </div>
+        <div class="modal-thumbs" id="modalThumbs"></div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-top-row">
+          <div>
+            <div class="modal-studio" id="modalStudio"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+          </div>
+          <div class="modal-price" id="modalPrice"></div>
+        </div>
+
+        <p class="modal-desc" id="modalDesc"></p>
+
+        <div class="modal-why">
+          <span class="modal-why-label">Why play co-op</span>
+          <p id="modalWhy"></p>
+        </div>
+
+        <div class="modal-specs" id="modalSpecs"></div>
+
+        <div class="modal-tags" id="modalTags"></div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <a class="btn-primary" id="modalSteamBtn" href="#" target="_blank" rel="noopener noreferrer">
+              View on Steam ↗
+            </a>
+            <button class="btn-secondary" id="modalSaveBtn" type="button"></button>
+            <button class="btn-ghost" id="modalCopyBtn" type="button">Copy link</button>
+          </div>
+          <div class="modal-nav-arrows">
+            <button class="icon-btn" id="modalPrevBtn" type="button" aria-label="Previous game">←</button>
+            <button class="icon-btn" id="modalNextBtn" type="button" aria-label="Next game">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

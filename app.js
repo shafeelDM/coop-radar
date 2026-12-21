@@ -391,7 +391,7 @@
     const map = {
       all: ["All PC Co-op Games", `${count} verified game${count === 1 ? "" : "s"} grouped by New, Upcoming, and Currently Playable.`],
       new: ["New Releases", `${count} co-op game${count === 1 ? "" : "s"} launched in the last 75 days.`],
-      current: ["Currently Playable", `${count} established co-op hit${count === 1 ? "" : "s"} and Early Access games out right now.`],
+      current: ["Currently Playable", `${count} established co-op hit${count === 1 ? "" : "s"} & Early Access games out right now (2024–2026).`],
       upcoming: ["Upcoming PC Co-op", `${count} anticipated co-op title${count === 1 ? "" : "s"} coming soon & TBA.`],
       saved: [
         isViewingShared ? "Shared Squad List" : "Your Squad List",
@@ -507,7 +507,7 @@
     const sections = [
       { key: "new", title: "New Releases", sub: "Just launched in the last 75 days" },
       { key: "upcoming", title: "Upcoming", sub: "Coming soon to PC — wishlist & release radar" },
-      { key: "current", title: "Currently Playable", sub: "Established PC co-op hits & Early Access out now" }
+      { key: "current", title: "Currently Playable", sub: "Established PC co-op hits & Early Access out now (2024–2026)" }
     ];
 
     el.gamesContainer.className = "category-sections";

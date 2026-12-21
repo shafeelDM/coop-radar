@@ -215,7 +215,9 @@ def compute_roadmap(status: str, parsed_date: dt.date | None, sort_date: str, to
             return f"Earlier {today.year}", 40
         if parsed_date.year == today.year - 1:
             return f"Recent Standouts ({parsed_date.year})", 50
-        return f"Notable ({parsed_date.year})", 60
+        if parsed_date.year == 2024:
+            return "2024 Standouts", 60
+        return f"Notable ({parsed_date.year})", 65
 
     return f"Playable Now ({today.year})", 45
 
@@ -333,7 +335,7 @@ def normalize_game(
     raw_date = clean_text((info.get("release_date") or {}).get("date") or "To be announced")
     is_ea = any(g.lower() == "early access" for g in raw_genres)
 
-    # Filter non-curated discoveries strictly to co-op games within 18 months or upcoming
+    # Filter non-curated discoveries strictly to co-op games released since 2024 or upcoming
     sort_date, parsed_date = parse_steam_date(raw_date)
     if not is_curated:
         cat_set = {c.lower() for c in categories}
@@ -342,7 +344,7 @@ def normalize_game(
         if not coming_soon:
             if parsed_date is None:
                 return None
-            if (today - parsed_date).days > 545:
+            if parsed_date < dt.date(2024, 1, 1):
                 return None
 
     if override and override.get("releaseDateOverride"):

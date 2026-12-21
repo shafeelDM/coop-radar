@@ -234,5 +234,145 @@
     "featured": false,
     "statusLabelOverride": "Essential Pick",
     "whyCoop": "Still the gold standard for 2-player PC co-op — split-screen locally or online via a free crossplay Friend's Pass."
+  },
+  "553850": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Full Controller"],
+    "genresExtra": ["Shooter", "Action"],
+    "featured": false,
+    "whyCoop": "Chaotic 4-player crossplay squad missions with friendly fire, orbital stratagems, and relentless galactic campaigns."
+  },
+  "2183900": {
+    "playersLabel": "1–3 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 3,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Campaign Co-op"],
+    "genresExtra": ["Shooter", "Action"],
+    "featured": false,
+    "whyCoop": "Play the full campaign and replayable 3-player Operations missions with full PC–console crossplay."
+  },
+  "526870": {
+    "playersLabel": "1–4P (Dedicated Servers)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 16,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Dedicated Servers", "Factory Sim"],
+    "genresExtra": ["Cozy & Sim", "Survival"],
+    "featured": false,
+    "whyCoop": "Split up planetary exploration, power grids, and megafactory blueprints across a shared world or dedicated server."
+  },
+  "1621690": {
+    "playersLabel": "1–8 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 8,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "Sandbox"],
+    "genresExtra": ["Survival", "RPG", "Cozy & Sim"],
+    "featured": false,
+    "whyCoop": "Mine, farm, build bases, and hunt colossal underground bosses together with up to 8 friends."
+  },
+  "1604030": {
+    "playersLabel": "1–4P+ (Clan Co-op)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 10,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Castle Building", "PvE Servers"],
+    "genresExtra": ["Survival", "Action", "RPG"],
+    "featured": false,
+    "whyCoop": "Form a vampire clan, build a sprawling gothic castle together, and coordinate boss hunts on private PvE servers."
+  },
+  "2567870": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "local"],
+    "coopTagsExtra": ["Online Co-op", "Split-Screen", "Platformer"],
+    "genresExtra": ["Puzzle", "Action"],
+    "featured": false,
+    "whyCoop": "Tethered together by a physical chain, every missed jump pulls the whole squad down — hilarious online or in local split-screen."
+  },
+  "2881650": {
+    "playersLabel": "2–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Proximity Chat", "Comedy Horror"],
+    "genresExtra": ["Horror", "Cozy & Sim"],
+    "featured": false,
+    "whyCoop": "Film your friends getting chased by absurd monsters, then watch the hilarious footage back together to go viral on SpöökTube."
+  },
+  "2071280": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Roguelike"],
+    "genresExtra": ["Action", "RPG"],
+    "featured": false,
+    "whyCoop": "Tight 4-player crossplay roguelike runs where dark fairytale heroes combine abilities against timed nightmare bosses."
+  },
+  "427410": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Sci-Fi Survival"],
+    "genresExtra": ["Survival", "RPG", "Action"],
+    "featured": false,
+    "whyCoop": "Half-Life meets survival crafting for up to 6 scientists building office forts and surviving containment breaches together."
+  },
+  "2246340": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Boss Hunts"],
+    "genresExtra": ["Action", "RPG"],
+    "featured": false,
+    "whyCoop": "Team up with up to 4 hunters across PC and consoles to track and topple apex monsters across shifting biomes."
+  },
+  "3241660": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Proximity Chat", "Physics Horror"],
+    "genresExtra": ["Horror", "Action"],
+    "featured": false,
+    "whyCoop": "Haul fragile, physics-driven valuables through haunted halls with up to 6 friends and chaotic proximity voice chat."
+  },
+  "3164500": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Open World", "Co-op Sim"],
+    "genresExtra": ["Cozy & Sim", "Strategy"],
+    "featured": false,
+    "whyCoop": "Divide production, deliveries, and town expansion with up to 4 friends in one of 2025's biggest indie co-op hits."
+  },
+  "2622380": {
+    "playersLabel": "1–3 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 3,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Full Controller", "Boss Rush"],
+    "genresExtra": ["Action", "RPG", "Survival"],
+    "featured": false,
+    "whyCoop": "Standalone 3-player cooperative survival action set in the Elden Ring universe, built around fast 3-day cycles and towering Nightlords."
+  },
+  "3527290": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Proximity Chat", "Climbing"],
+    "genresExtra": ["Survival", "Puzzle", "Cozy & Sim"],
+    "featured": false,
+    "whyCoop": "A brutally funny 4-player co-op climbing adventure where lending a hand, sharing ropes, and surviving a daily shifting mountain is everything."
   }
 }

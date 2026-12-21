@@ -374,5 +374,155 @@
     "genresExtra": ["Survival", "Puzzle", "Cozy & Sim"],
     "featured": false,
     "whyCoop": "A brutally funny 4-player co-op climbing adventure where lending a hand, sharing ropes, and surviving a daily shifting mountain is everything."
+  },
+  "1285190": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Looter Shooter"],
+    "genresExtra": ["Shooter", "RPG", "Action"],
+    "featured": false,
+    "whyCoop": "Explosive 4-player crossplay looter-shooter mayhem across Kairos with seamless drop-in co-op and billions of guns."
+  },
+  "3008130": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Parkour Survival", "Full Controller"],
+    "genresExtra": ["Horror", "Survival", "Action"],
+    "featured": false,
+    "whyCoop": "Team up with up to 4 survivors to parkour across Castor Woods and survive terrifying night chases together."
+  },
+  "1392860": {
+    "playersLabel": "1–2 Players",
+    "squadBuckets": ["2p"],
+    "maxPlayersNum": 2,
+    "coopModesExtra": ["online", "friends-pass"],
+    "coopTagsExtra": ["Online Co-op", "Friend's Pass", "Full Controller"],
+    "genresExtra": ["Horror", "Puzzle"],
+    "featured": false,
+    "whyCoop": "Play as Low and Alone across eerie chapters in online 2-player co-op — includes a free Friend's Pass so only one copy is needed."
+  },
+  "2661300": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Base Building"],
+    "genresExtra": ["Survival", "Action"],
+    "featured": false,
+    "whyCoop": "Shrink down with up to 3 friends to tame bug mounts, build shared park fortresses, and survive oversized threats with crossplay."
+  },
+  "2605790": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Roguelite FPS", "Full Controller"],
+    "genresExtra": ["Shooter", "Action"],
+    "featured": false,
+    "whyCoop": "A 4-player co-op FPS roguelite from Ghost Ship Games where every dive starts from scratch and squad loadouts evolve on the fly."
+  },
+  "1430190": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Wave Shooter"],
+    "genresExtra": ["Shooter", "Horror", "Action"],
+    "featured": false,
+    "whyCoop": "Up to 6 players squad up across PC and consoles to hold back bio-engineered Zed hordes with specialist gadgets."
+  },
+  "1757300": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Spaceship Crew", "FPS"],
+    "genresExtra": ["Shooter", "Action", "Survival"],
+    "featured": false,
+    "whyCoop": "Seamlessly transition from piloting and repairing your crew's starship to zero-G EVA raids and on-foot sci-fi firefights."
+  },
+  "2139460": {
+    "playersLabel": "1–4P+ (Open World)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 16,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Free to Play", "Open World"],
+    "genresExtra": ["Survival", "Shooter", "Horror"],
+    "featured": false,
+    "whyCoop": "Free-to-play weird-horror open-world survival where squads build shared territories and raid colossal anomalies."
+  },
+  "3097560": {
+    "playersLabel": "2–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Social Bluffing", "Party"],
+    "genresExtra": ["Strategy", "Cozy & Sim"],
+    "featured": false,
+    "whyCoop": "Chaotic 4-player tabletop bluffing and Russian roulette tension that turns any quick Discord hangout into instant comedy."
+  },
+  "2709570": {
+    "playersLabel": "1–16 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 16,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Free to Play", "Shop Sim"],
+    "genresExtra": ["Cozy & Sim", "Strategy"],
+    "featured": false,
+    "whyCoop": "Free-to-play chaotic supermarket management for up to 16 friends restocking shelves, running registers, and chasing shoplifters."
+  },
+  "881020": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Boss Quests", "Full Controller"],
+    "genresExtra": ["Action", "RPG"],
+    "featured": false,
+    "whyCoop": "Flashy, ultra-responsive 4-player anime action RPG quests built around chain bursts and spectacle boss fights."
+  },
+  "1492070": {
+    "playersLabel": "1–4 Players",
+    "squadBuckets": ["2p", "3-4p"],
+    "maxPlayersNum": 4,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Round-Based Zombies"],
+    "genresExtra": ["Shooter", "Horror", "Action"],
+    "featured": false,
+    "whyCoop": "Classic round-based zombie-slaying FPS with Easter egg quests, miracle upgrades, and full 4-player crossplay."
+  },
+  "1928980": {
+    "playersLabel": "1–6 Players",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 6,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Realm Crafting", "Base Building"],
+    "genresExtra": ["Survival", "RPG", "Action"],
+    "featured": false,
+    "whyCoop": "Open Victorian gaslamp-fantasy portals with up to 6 Realmwalkers to build estates and hunt towering Fae apex beasts."
+  },
+  "2646460": {
+    "playersLabel": "1–10P+ (Tribe Servers)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 50,
+    "coopModesExtra": ["online"],
+    "coopTagsExtra": ["Online Co-op", "Dedicated Servers", "Tribe Survival"],
+    "genresExtra": ["Survival", "Action", "RPG"],
+    "featured": false,
+    "whyCoop": "Deep 1.0 survival sandbox where your squad recruits tribespeople, automates workshops, and conquers ancient mask temples."
+  },
+  "2707930": {
+    "playersLabel": "1–4P+ (Cozy MMO)",
+    "squadBuckets": ["2p", "3-4p", "5p+"],
+    "maxPlayersNum": 25,
+    "coopModesExtra": ["online", "crossplay"],
+    "coopTagsExtra": ["Online Co-op", "Crossplay", "Free to Play"],
+    "genresExtra": ["Cozy & Sim", "RPG"],
+    "featured": false,
+    "whyCoop": "Zero-stress free-to-play cozy world with crossplay where friends cook together, hunt, farm, and decorate neighboring plots."
   }
 }

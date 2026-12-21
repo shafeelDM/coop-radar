@@ -188,6 +188,7 @@
     document.getElementById("statUpcoming").textContent = String(upcomingCount);
     document.getElementById("statLocal").textContent = String(local);
     document.getElementById("statPass").textContent = String(pass);
+    document.getElementById("tabCountAll").textContent = String(games.length);
     document.getElementById("tabCountNew").textContent = String(newCount);
     document.getElementById("tabCountCurrent").textContent = String(currentCount);
     document.getElementById("tabCountUpcoming").textContent = String(upcomingCount);

@@ -21,9 +21,9 @@ OVERRIDES_PATH = Path(__file__).resolve().parent / "curated_overrides.json"
 OUT_PATH = ROOT / "games.js"
 
 USER_AGENT = "Mozilla/5.0 (compatible; CoopRadarBot/1.0; +https://github.com)"
-MAX_DISCOVERED_NEW = 8
-MAX_DISCOVERED_UPCOMING = 6
-MIN_GAMES_GUARD = 12
+MAX_DISCOVERED_NEW = 12
+MAX_DISCOVERED_UPCOMING = 10
+MIN_GAMES_GUARD = 35
 REQUEST_DELAY_SEC = 0.15
 
 SEARCH_ENDPOINTS = [

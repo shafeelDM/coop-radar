@@ -116,6 +116,33 @@
     return `https://store.steampowered.com/app/${appid}/`;
   }
 
+  function ratingTier(pct) {
+    if (pct >= 85) return "great";
+    if (pct >= 70) return "good";
+    return "mixed";
+  }
+
+  function formatReviewCount(n) {
+    if (!n || n <= 0) return "";
+    if (n >= 1000) return `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k`;
+    return String(n);
+  }
+
+  function renderRatingBadges(g) {
+    const parts = [];
+    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number") {
+      const tier = ratingTier(g.steamRatingPct);
+      const countTxt = formatReviewCount(g.steamReviewCount);
+      const title = `${g.steamRatingLabel || "Steam Rating"}${countTxt ? ` (${countTxt} reviews)` : ""}`;
+      parts.push(`<span class="rating-pill ${tier}" title="${escapeHtml(title)}">★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%</span>`);
+    }
+    if (typeof g.metacritic === "number" && g.metacritic > 0) {
+      const mcTier = g.metacritic >= 75 ? "great" : g.metacritic >= 50 ? "good" : "";
+      parts.push(`<span class="mc-pill ${mcTier}" title="Metacritic Critic Score">MC ${g.metacritic}</span>`);
+    }
+    return parts.length ? `<div class="card-ratings">${parts.join("")}</div>` : "";
+  }
+
   function getBucket(g) {
     if (g.releaseBucket === "new" || g.releaseBucket === "upcoming" || g.releaseBucket === "current") {
       return g.releaseBucket;
@@ -238,6 +265,12 @@
       `<span class="meta-chip">${escapeHtml(g.playersLabel)}</span>`,
       `<span class="meta-chip">${escapeHtml(g.price)}</span>`
     ];
+    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number") {
+      chips.push(`<span class="meta-chip rating">★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%</span>`);
+    }
+    if (typeof g.metacritic === "number" && g.metacritic > 0) {
+      chips.push(`<span class="meta-chip">MC ${g.metacritic}</span>`);
+    }
     if (g.coopModes.includes("crossplay")) {
       chips.push(`<span class="meta-chip cyan">Crossplay</span>`);
     }
@@ -345,6 +378,17 @@
 
     const sorted = [...filtered];
     switch (state.sort) {
+      case "rating":
+        sorted.sort((a, b) => {
+          const ap = typeof a.steamRatingPct === "number" ? a.steamRatingPct : -1;
+          const bp = typeof b.steamRatingPct === "number" ? b.steamRatingPct : -1;
+          if (bp !== ap) return bp - ap;
+          const am = typeof a.metacritic === "number" ? a.metacritic : -1;
+          const bm = typeof b.metacritic === "number" ? b.metacritic : -1;
+          if (bm !== am) return bm - am;
+          return (b.steamReviewCount || 0) - (a.steamReviewCount || 0);
+        });
+        break;
       case "newest":
         sorted.sort((a, b) => b.sortDate.localeCompare(a.sortDate));
         break;
@@ -481,7 +525,10 @@
           <h3 class="card-title">${escapeHtml(g.name)}</h3>
           <span class="card-price ${priceCls}">${escapeHtml(g.price)}</span>
         </div>
-        <div class="card-studio">${escapeHtml(g.developer)}</div>
+        <div class="card-subrow">
+          <div class="card-studio">${escapeHtml(g.developer)}</div>
+          ${renderRatingBadges(g)}
+        </div>
         <p class="card-desc">${escapeHtml(g.description)}</p>
         <div class="card-tags">${tags.join("")}</div>
         <div class="card-footer">
@@ -579,6 +626,7 @@
                   <p>${escapeHtml(g.developer)} · ${escapeHtml(g.genres.join(", "))}</p>
                 </div>
                 <div class="roadmap-right">
+                  ${typeof g.steamStars === "number" && g.steamRatingPct ? `<span class="rating-pill ${ratingTier(g.steamRatingPct)}">★ ${g.steamStars.toFixed(1)}</span>` : ""}
                   <span class="tag">${escapeHtml(g.playersLabel)}</span>
                   <span class="card-price ${g.isFree ? "free" : g.price === "TBA" ? "tba" : ""}">${escapeHtml(g.price)}</span>
                 </div>
@@ -671,11 +719,15 @@
     el.modalDesc.textContent = g.description;
     el.modalWhy.textContent = g.whyCoop;
 
+    const ratingText =
+      typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number"
+        ? `★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%`
+        : "Not Rated Yet";
     const specs = [
       ["Release", g.releaseDate],
       ["Squad Size", g.playersLabel],
-      ["Local / Couch", g.coopModes.includes("local") ? "Supported" : "Online Only"],
-      ["Crossplay", g.coopModes.includes("crossplay") ? "Yes" : "PC / TBA"]
+      ["Steam Rating", ratingText],
+      ["Crossplay", g.coopModes.includes("crossplay") ? "Yes" : (g.coopModes.includes("local") ? "Couch / LAN" : "PC / TBA")]
     ];
     el.modalSpecs.innerHTML = specs
       .map(
@@ -687,8 +739,17 @@
       )
       .join("");
 
-    el.modalTags.innerHTML = [...new Set([...g.coopTags, ...g.genres])]
-      .map((t) => {
+    const extraBadges = [];
+    if (g.steamRatingLabel && g.steamReviewCount > 0) {
+      extraBadges.push(`<span class="rating-pill ${ratingTier(g.steamRatingPct)}">${escapeHtml(g.steamRatingLabel)} (${formatReviewCount(g.steamReviewCount)})</span>`);
+    }
+    if (typeof g.metacritic === "number" && g.metacritic > 0) {
+      const mcTier = g.metacritic >= 75 ? "great" : g.metacritic >= 50 ? "good" : "";
+      extraBadges.push(`<span class="mc-pill ${mcTier}">Metacritic ${g.metacritic}</span>`);
+    }
+    el.modalTags.innerHTML = [
+      ...extraBadges,
+      ...[...new Set([...g.coopTags, ...g.genres])].map((t) => {
         const cls =
           t === "Friend's Pass"
             ? "tag pass"
@@ -697,7 +758,7 @@
             : "tag";
         return `<span class="${cls}">${escapeHtml(t)}</span>`;
       })
-      .join("");
+    ].join("");
 
     el.modalSteamBtn.href = steamUrl(g.appid);
     updateModalSaveBtn(appid);

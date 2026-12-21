@@ -13,6 +13,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -94,6 +95,35 @@ def fetch_json(url: str, timeout: int = 12, retries: int = 2) -> dict | None:
             print(f"WARN: {exc} for {url}", file=sys.stderr)
             return None
     return None
+
+
+def fetch_steam_ratings(appids: list[int]) -> dict[int, dict]:
+    """Fetch official Steam review summaries in batches via IStoreBrowseService."""
+    ratings: dict[int, dict] = {}
+    chunk_size = 40
+    for i in range(0, len(appids), chunk_size):
+        chunk = appids[i : i + chunk_size]
+        req_payload = {
+            "ids": [{"appid": aid} for aid in chunk],
+            "context": {"language": "english", "country_code": "US"},
+            "data_request": {"include_reviews": True},
+        }
+        encoded = urllib.parse.quote(json.dumps(req_payload, separators=(",", ":")))
+        url = f"https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json={encoded}"
+        data = fetch_json(url, timeout=15)
+        items = ((data or {}).get("response") or {}).get("store_items") or []
+        for item in items:
+            aid = item.get("appid") or item.get("id")
+            summary = ((item.get("reviews") or {}).get("summary_filtered")) or {}
+            if aid and isinstance(summary, dict):
+                ratings[int(aid)] = {
+                    "percent_positive": int(summary.get("percent_positive") or 0),
+                    "review_count": int(summary.get("review_count") or 0),
+                    "review_score_label": clean_text(summary.get("review_score_label") or ""),
+                }
+        time.sleep(REQUEST_DELAY_SEC)
+    print(f"Fetched Steam ratings for {len(ratings)}/{len(appids)} games.")
+    return ratings
 
 
 def discover_appids() -> dict[str, list[int]]:
@@ -454,6 +484,9 @@ def normalize_game(
     roadmap_group, roadmap_order = compute_roadmap(status, parsed_date, sort_date, today)
     release_bucket = "upcoming" if status == "upcoming" else ("new" if is_new else "current")
 
+    mc_raw = (info.get("metacritic") or {}).get("score")
+    metacritic = int(mc_raw) if isinstance(mc_raw, (int, float)) and mc_raw > 0 else None
+
     game = {
         "appid": appid,
         "name": name,
@@ -468,6 +501,11 @@ def normalize_game(
         "price": price,
         "priceValue": price_value,
         "isFree": is_free,
+        "metacritic": metacritic,
+        "steamRatingPct": None,
+        "steamStars": None,
+        "steamRatingLabel": "",
+        "steamReviewCount": 0,
         "developer": developer,
         "publisher": publisher,
         "playersLabel": players_label,
@@ -550,6 +588,17 @@ def main() -> int:
             if g.get("screenshots"):
                 g["featured"] = True
                 g["heroImage"] = g["screenshots"][0].replace(".600x338.jpg", ".1920x1080.jpg")
+
+    # Attach live Steam rating summaries (stars + % positive + verdict)
+    ratings_map = fetch_steam_ratings([g["appid"] for g in games])
+    for g in games:
+        r = ratings_map.get(g["appid"])
+        if g["status"] != "upcoming" and r and r["review_count"] >= 10 and r["percent_positive"] > 0:
+            pct = r["percent_positive"]
+            g["steamRatingPct"] = pct
+            g["steamStars"] = round(pct / 20.0, 1)
+            g["steamRatingLabel"] = r["review_score_label"]
+            g["steamReviewCount"] = r["review_count"]
 
     if len(games) < MIN_GAMES_GUARD:
         print(

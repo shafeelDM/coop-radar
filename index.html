@@ -28,25 +28,13 @@
       </a>
 
       <nav class="nav-tabs" aria-label="Primary sections">
-        <button class="nav-tab active" data-tab="all" type="button">
-          All
-          <span class="tab-count current" id="tabCountAll">0</span>
-        </button>
-        <button class="nav-tab" data-tab="new" type="button">
-          New
-          <span class="tab-count new" id="tabCountNew">0</span>
-        </button>
-        <button class="nav-tab" data-tab="current" type="button">
-          Current
-          <span class="tab-count current" id="tabCountCurrent">0</span>
-        </button>
-        <button class="nav-tab" data-tab="upcoming" type="button">
-          Upcoming
-          <span class="tab-count upcoming" id="tabCountUpcoming">0</span>
-        </button>
+        <button class="nav-tab active" data-tab="all" type="button">All</button>
+        <button class="nav-tab" data-tab="new" type="button">New</button>
+        <button class="nav-tab" data-tab="current" type="button">Current</button>
+        <button class="nav-tab" data-tab="upcoming" type="button">Upcoming</button>
         <button class="nav-tab" data-tab="saved" type="button">
           Squad List
-          <span class="saved-badge" id="savedCountBadge">0</span>
+          <span class="saved-badge" id="savedCountBadge" hidden>0</span>
         </button>
       </nav>
 
@@ -114,40 +102,6 @@
       </div>
     </section>
 
-    <!-- Live Snapshot Strip -->
-    <section class="stats-strip" aria-label="Catalog highlights">
-      <div class="container stats-inner">
-        <button type="button" class="stat-item stat-btn" data-stat-action="tab:new">
-          <span class="status-dot new" aria-hidden="true"></span>
-          <span class="stat-num" id="statNew">0</span>
-          <span class="stat-label">New Releases</span>
-        </button>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <button type="button" class="stat-item stat-btn" data-stat-action="tab:current">
-          <span class="status-dot current" aria-hidden="true"></span>
-          <span class="stat-num" id="statCurrent">0</span>
-          <span class="stat-label">Current (Out Now)</span>
-        </button>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <button type="button" class="stat-item stat-btn" data-stat-action="tab:upcoming">
-          <span class="status-dot upcoming" aria-hidden="true"></span>
-          <span class="stat-num" id="statUpcoming">0</span>
-          <span class="stat-label">Upcoming</span>
-        </button>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <button type="button" class="stat-item stat-btn" data-stat-action="mode:local">
-          <span class="stat-num" id="statLocal">0</span>
-          <span class="stat-label">Split-Screen</span>
-        </button>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <button type="button" class="stat-item stat-btn" data-stat-action="mode:friends-pass">
-          <span class="stat-num" id="statPass">0</span>
-          <span class="stat-label">Friend's Pass</span>
-        </button>
-        <div class="stat-stamp" id="dataStamp">Auto-updated · Dec 20, 2026</div>
-      </div>
-    </section>
-
     <!-- Controls & Discovery Section -->
     <section class="catalog container" id="catalog">
       <div class="section-head">
@@ -198,6 +152,7 @@
           <button class="pill" data-mode="local" type="button">Split-Screen</button>
           <button class="pill" data-mode="crossplay" type="button">Crossplay</button>
           <button class="pill" data-mode="friends-pass" type="button">Friend's Pass</button>
+          <button class="pill" data-mode="early-access" type="button">Early Access</button>
         </div>
 
         <div class="filter-group" role="group" aria-label="Squad size filters">
@@ -206,15 +161,6 @@
           <button class="pill" data-squad="2p" type="button">2P</button>
           <button class="pill" data-squad="3-4p" type="button">3–4P</button>
           <button class="pill" data-squad="5p+" type="button">5+P</button>
-        </div>
-
-        <div class="filter-group" role="group" aria-label="Status filters">
-          <span class="filter-label">Status</span>
-          <button class="pill active" data-status="all" type="button">All</button>
-          <button class="pill" data-status="new" type="button"><span class="status-dot new" aria-hidden="true"></span>New</button>
-          <button class="pill" data-status="current" type="button"><span class="status-dot current" aria-hidden="true"></span>Current</button>
-          <button class="pill" data-status="early-access" type="button"><span class="status-dot ea" aria-hidden="true"></span>Early Access</button>
-          <button class="pill" data-status="upcoming" type="button"><span class="status-dot upcoming" aria-hidden="true"></span>Upcoming</button>
         </div>
       </div>
 
@@ -267,14 +213,6 @@
         <p>Curated &amp; auto-updated guide to new &amp; upcoming cooperative PC games. Artwork, pricing, and release windows pulled directly from Steam Store listings (<span id="footerStamp">last updated Dec 20, 2026</span>).</p>
       </div>
       <div class="footer-links">
-        <div>
-          <h4>Quick Filters</h4>
-          <button type="button" data-quick="tab:new">New Releases</button>
-          <button type="button" data-quick="tab:current">Currently Playable</button>
-          <button type="button" data-quick="tab:upcoming">Upcoming Games</button>
-          <button type="button" data-quick="mode:friends-pass">Friend's Pass Games</button>
-          <button type="button" data-quick="mode:local">Couch / Split-Screen</button>
-        </div>
         <div>
           <h4>Keyboard</h4>
           <p><kbd>/</kbd> Search catalog</p>

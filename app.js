@@ -53,7 +53,6 @@
     shareListBtn: document.getElementById("shareListBtn"),
     copyListBtn: document.getElementById("copyListBtn"),
     clearSavedBtn: document.getElementById("clearSavedBtn"),
-    dataStamp: document.getElementById("dataStamp"),
     footerStamp: document.getElementById("footerStamp"),
     spinBtn: document.getElementById("spinBtn"),
     modal: document.getElementById("gameModal"),
@@ -92,6 +91,7 @@
       // ignore storage errors
     }
     el.savedCountBadge.textContent = String(state.saved.size);
+    el.savedCountBadge.hidden = state.saved.size === 0;
   }
 
   function escapeHtml(str) {
@@ -129,18 +129,13 @@
   }
 
   function renderRatingBadges(g) {
-    const parts = [];
-    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number") {
+    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0) {
       const tier = ratingTier(g.steamRatingPct);
       const countTxt = formatReviewCount(g.steamReviewCount);
       const title = `${g.steamRatingLabel || "Steam Rating"}${countTxt ? ` (${countTxt} reviews)` : ""}`;
-      parts.push(`<span class="rating-pill ${tier}" title="${escapeHtml(title)}">★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%</span>`);
+      return `<span class="rating-inline ${tier}" title="${escapeHtml(title)}">★ ${g.steamRatingPct}%</span>`;
     }
-    if (typeof g.metacritic === "number" && g.metacritic > 0) {
-      const mcTier = g.metacritic >= 75 ? "great" : g.metacritic >= 50 ? "good" : "";
-      parts.push(`<span class="mc-pill ${mcTier}" title="Metacritic Critic Score">MC ${g.metacritic}</span>`);
-    }
-    return parts.length ? `<div class="card-ratings">${parts.join("")}</div>` : "";
+    return "";
   }
 
   function getBucket(g) {
@@ -162,31 +157,16 @@
 
   function formatCardBadge(g) {
     const bucket = getBucket(g);
-    if (bucket === "new") {
-      if (g.statusLabel && g.statusLabel.toLowerCase().startsWith("new")) return g.statusLabel;
-      return `New · ${g.statusLabel || "Out Now"}`;
-    }
-    if (bucket === "upcoming") {
-      const when = g.releaseDate === "To be announced" ? "TBA" : g.releaseDate;
-      return `Upcoming · ${when}`;
-    }
+    if (bucket === "new") return "New";
+    if (bucket === "upcoming") return "Upcoming";
     if (g.status === "early-access") return "Early Access";
-    return g.statusLabel || "Out Now";
+    return "";
   }
 
   function formatFooterDate(g) {
-    const bucket = getBucket(g);
-    if (bucket === "upcoming") {
-      return g.releaseDate === "To be announced" ? "Release: TBA" : `Releases ${g.releaseDate}`;
-    }
-    if (bucket === "new") {
-      return `Released ${g.releaseDate}`;
-    }
-    if (g.status === "early-access") {
-      if (g.releaseDate.startsWith("EA ")) return g.releaseDate;
-      return `Early Access · ${g.releaseDate}`;
-    }
-    return `Out since ${g.releaseDate}`;
+    if (g.releaseDate === "To be announced") return "TBA";
+    if (g.releaseDate.startsWith("EA ")) return g.releaseDate.replace(/^EA\s+/, "");
+    return g.releaseDate;
   }
 
   function formatHeroEyebrow(g) {
@@ -201,24 +181,6 @@
       return `EARLY ACCESS · ${g.releaseDate}`;
     }
     return `PLAYABLE NOW · ${g.releaseDate}`;
-  }
-
-  // Stats strip & tab counts
-  function renderStats() {
-    const newCount = games.filter((g) => getBucket(g) === "new").length;
-    const currentCount = games.filter((g) => getBucket(g) === "current").length;
-    const upcomingCount = games.filter((g) => getBucket(g) === "upcoming").length;
-    const local = games.filter((g) => g.coopModes.includes("local")).length;
-    const pass = games.filter((g) => g.coopModes.includes("friends-pass")).length;
-    document.getElementById("statNew").textContent = String(newCount);
-    document.getElementById("statCurrent").textContent = String(currentCount);
-    document.getElementById("statUpcoming").textContent = String(upcomingCount);
-    document.getElementById("statLocal").textContent = String(local);
-    document.getElementById("statPass").textContent = String(pass);
-    document.getElementById("tabCountAll").textContent = String(games.length);
-    document.getElementById("tabCountNew").textContent = String(newCount);
-    document.getElementById("tabCountCurrent").textContent = String(currentCount);
-    document.getElementById("tabCountUpcoming").textContent = String(upcomingCount);
   }
 
   // Hero Spotlight
@@ -261,26 +223,17 @@
     el.heroDesc.textContent = g.description;
     el.heroSteamLink.href = steamUrl(g.appid);
 
-    const chips = [
-      `<span class="meta-chip">${escapeHtml(g.playersLabel)}</span>`,
-      `<span class="meta-chip">${escapeHtml(g.price)}</span>`
+    const metaItems = [
+      `<span>${escapeHtml(g.playersLabel)}</span>`,
+      `<span>${escapeHtml(g.price)}</span>`
     ];
-    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number") {
-      chips.push(`<span class="meta-chip rating">★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%</span>`);
+    if (typeof g.steamRatingPct === "number" && g.steamRatingPct > 0) {
+      metaItems.push(`<span class="rating-inline ${ratingTier(g.steamRatingPct)}">★ ${g.steamRatingPct}%</span>`);
     }
-    if (typeof g.metacritic === "number" && g.metacritic > 0) {
-      chips.push(`<span class="meta-chip">MC ${g.metacritic}</span>`);
+    if (g.genres[0]) {
+      metaItems.push(`<span>${escapeHtml(g.genres[0])}</span>`);
     }
-    if (g.coopModes.includes("crossplay")) {
-      chips.push(`<span class="meta-chip cyan">Crossplay</span>`);
-    }
-    if (g.status === "early-access") {
-      chips.push(`<span class="meta-chip amber">Early Access</span>`);
-    }
-    g.genres.slice(0, 2).forEach((genre) => {
-      chips.push(`<span class="meta-chip">${escapeHtml(genre)}</span>`);
-    });
-    el.heroMeta.innerHTML = chips.join("");
+    el.heroMeta.innerHTML = `<div class="hero-meta-line">${metaItems.join(`<span class="meta-sep" aria-hidden="true">·</span>`)}</div>`;
 
     updateHeroSaveButton();
     renderHeroSwitcher();
@@ -311,7 +264,6 @@
 
   function applyMetaStamps() {
     const label = meta.updatedLabel || "Dec 20, 2026";
-    if (el.dataStamp) el.dataStamp.textContent = `Auto-updated · ${label}`;
     if (el.footerStamp) el.footerStamp.textContent = `last updated ${label}`;
   }
 
@@ -356,7 +308,11 @@
       if (state.genre !== "All" && !g.genres.includes(state.genre)) return false;
 
       for (const m of state.modes) {
-        if (!g.coopModes.includes(m)) return false;
+        if (m === "early-access") {
+          if (g.status !== "early-access") return false;
+        } else if (!g.coopModes.includes(m)) {
+          return false;
+        }
       }
 
       if (q) {
@@ -434,13 +390,13 @@
   function renderHeaderCopy(count) {
     const isViewingShared = Boolean(state.sharedIds && state.sharedIds.size > 0);
     const map = {
-      all: ["All PC Co-op Games", `${count} verified game${count === 1 ? "" : "s"} grouped by New, Upcoming, and Currently Playable.`],
-      new: ["New Releases", `${count} co-op game${count === 1 ? "" : "s"} launched in the last 75 days.`],
-      current: ["Currently Playable", `${count} established co-op hit${count === 1 ? "" : "s"} & Early Access games out right now (2024–2026).`],
-      upcoming: ["Upcoming PC Co-op", `${count} anticipated co-op title${count === 1 ? "" : "s"} coming soon & TBA.`],
+      all: ["PC Co-op Games", `New releases, upcoming launches, and playable favorites — updated ${meta.updatedLabel || "Dec 21, 2026"}.`],
+      new: ["New Releases", "Launched in the last 75 days."],
+      current: ["Currently Playable", "Established 2024–2026 PC co-op hits & Early Access."],
+      upcoming: ["Upcoming", "Coming soon & TBA on PC."],
       saved: [
         isViewingShared ? "Shared Squad List" : "Your Squad List",
-        `${count} ${isViewingShared ? "shared" : "saved"} title${count === 1 ? "" : "s"} ready for game night.`
+        isViewingShared ? "Saved shortlist shared with you." : "Your bookmarked picks for game night."
       ]
     };
     const [title, sub] = map[state.tab] || map.all;
@@ -480,34 +436,20 @@
   function renderCardHtml(g, i) {
     const saved = state.saved.has(g.appid);
     const variant = getBadgeVariant(g);
+    const badgeText = formatCardBadge(g);
     const priceCls = g.isFree ? "free" : g.price === "TBA" ? "tba" : "";
-    const seenTags = new Set();
-    const tags = [];
-    g.coopTags.slice(0, 2).forEach((t) => {
-      const key = t.toLowerCase();
-      if (seenTags.has(key)) return;
-      seenTags.add(key);
-      const cls =
-        t === "Friend's Pass"
-          ? "tag pass"
-          : t === "Crossplay" || t === "Split-Screen"
-          ? "tag highlight"
-          : "tag";
-      tags.push(`<span class="${cls}">${escapeHtml(t)}</span>`);
-    });
-    g.genres.forEach((genre) => {
-      if (tags.length >= 3) return;
-      const key = genre.toLowerCase();
-      if (seenTags.has(key)) return;
-      seenTags.add(key);
-      tags.push(`<span class="tag">${escapeHtml(genre)}</span>`);
-    });
+    const perk = g.coopModes.includes("friends-pass")
+      ? "Friend's Pass"
+      : g.coopModes.includes("local")
+      ? "Split-Screen"
+      : "";
+    const footerLeft = perk ? `${g.playersLabel} · ${perk}` : g.playersLabel;
 
     return `
     <article class="game-card card-${variant}" data-appid="${g.appid}" tabindex="0" style="animation-delay:${Math.min(i * 22, 240)}ms">
       <div class="card-media">
         <img src="${escapeHtml(g.headerImage)}" alt="${escapeHtml(g.name)} cover art" loading="lazy" />
-        <span class="status-badge ${variant}">${escapeHtml(formatCardBadge(g))}</span>
+        ${badgeText ? `<span class="status-badge ${variant}">${escapeHtml(badgeText)}</span>` : ""}
         <button
           type="button"
           class="save-icon-btn ${saved ? "saved" : ""}"
@@ -530,9 +472,8 @@
           ${renderRatingBadges(g)}
         </div>
         <p class="card-desc">${escapeHtml(g.description)}</p>
-        <div class="card-tags">${tags.join("")}</div>
         <div class="card-footer">
-          <span class="card-players">${escapeHtml(g.playersLabel)}</span>
+          <span class="card-players">${escapeHtml(footerLeft)}</span>
           <span>${escapeHtml(formatFooterDate(g))}</span>
         </div>
       </div>
@@ -570,7 +511,7 @@
               <div class="category-title-wrap">
                 <span class="status-dot ${sec.key}" aria-hidden="true"></span>
                 <h3>${escapeHtml(sec.title)}</h3>
-                <span class="category-pill ${sec.key}">${items.length}</span>
+                <span class="category-count-muted">${items.length}</span>
               </div>
               <p class="category-section-sub">${escapeHtml(sec.sub)}</p>
             </div>
@@ -626,7 +567,7 @@
                   <p>${escapeHtml(g.developer)} · ${escapeHtml(g.genres.join(", "))}</p>
                 </div>
                 <div class="roadmap-right">
-                  ${typeof g.steamStars === "number" && g.steamRatingPct ? `<span class="rating-pill ${ratingTier(g.steamRatingPct)}">★ ${g.steamStars.toFixed(1)}</span>` : ""}
+                  ${typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 ? `<span class="rating-inline ${ratingTier(g.steamRatingPct)}">★ ${g.steamRatingPct}%</span>` : ""}
                   <span class="tag">${escapeHtml(g.playersLabel)}</span>
                   <span class="card-price ${g.isFree ? "free" : g.price === "TBA" ? "tba" : ""}">${escapeHtml(g.price)}</span>
                 </div>
@@ -720,8 +661,8 @@
     el.modalWhy.textContent = g.whyCoop;
 
     const ratingText =
-      typeof g.steamRatingPct === "number" && g.steamRatingPct > 0 && typeof g.steamStars === "number"
-        ? `★ ${g.steamStars.toFixed(1)} · ${g.steamRatingPct}%`
+      typeof g.steamRatingPct === "number" && g.steamRatingPct > 0
+        ? `★ ${g.steamRatingPct}%`
         : "Not Rated Yet";
     const specs = [
       ["Release", g.releaseDate],
@@ -806,9 +747,6 @@
     document.querySelectorAll("[data-squad]").forEach((b) => {
       b.classList.toggle("active", b.dataset.squad === state.squad);
     });
-    document.querySelectorAll("[data-status]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.status === state.status);
-    });
     document.querySelectorAll("[data-genre]").forEach((b) => {
       b.classList.toggle("active", b.dataset.genre === state.genre);
     });
@@ -869,15 +807,6 @@
     document.querySelectorAll("[data-squad]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.squad = btn.dataset.squad;
-        syncFilterUI();
-        render();
-      });
-    });
-
-    // Status
-    document.querySelectorAll("[data-status]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.status = btn.dataset.status;
         syncFilterUI();
         render();
       });
@@ -1019,35 +948,6 @@
       showToast("Squad List cleared");
     });
 
-    function applyActionShortcut(action) {
-      if (state.sharedIds) {
-        state.sharedIds = null;
-        history.replaceState(null, "", window.location.pathname);
-      }
-      const [kind, val] = action.split(":");
-      if (kind === "tab") {
-        state.tab = val;
-        resetAllFilters();
-      } else if (kind === "mode") {
-        state.tab = "all";
-        resetAllFilters();
-        state.modes.add(val);
-        syncFilterUI();
-        render();
-      }
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    // Clickable stats strip quick filters
-    document.querySelectorAll("[data-stat-action]").forEach((btn) => {
-      btn.addEventListener("click", () => applyActionShortcut(btn.dataset.statAction));
-    });
-
-    // Footer quick filters
-    document.querySelectorAll("[data-quick]").forEach((btn) => {
-      btn.addEventListener("click", () => applyActionShortcut(btn.dataset.quick));
-    });
-
     // Modal controls
     el.modalCloseBtn.addEventListener("click", closeModal);
     el.modal.addEventListener("click", (e) => {
@@ -1100,7 +1000,6 @@
   loadSharedFromUrl();
   persistSaved();
   syncFilterUI();
-  renderStats();
   renderHero();
   render();
   bindEvents();
